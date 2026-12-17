@@ -289,7 +289,8 @@ footer p{margin:4px 0}
     <h1 id="iTitle"></h1>
     <p id="iText"></p>
     <ul class="gallery" id="iFaces"></ul>
-    <button class="btn ghost" id="iBack">Zurück</button><button class="btn pri" id="startBtn">Fall übernehmen</button>
+    <button class="btn ghost" id="iBack">Zurück</button><button class="btn pri" id="startBtn">Fall übernehmen</button><button class="btn" id="startFree">Ohne Zeitlimit spielen</button>
+    <p class="hint" style="margin-top:10px">Mit Zeitlimit läuft eine Uhr, und jede Untersuchung kostet Zeit. Ohne Zeitlimit ermittelst du in Ruhe. Du kannst das jederzeit in der Fallakte umstellen.</p>
   </div>
 </div>
 
@@ -806,7 +807,7 @@ const fresh=K=>({loc:K.start,found:[],asked:[],hints:0,tab:"akte",talk:null,last
 const tm=t=>+t.slice(0,2)*60+ +t.slice(3,5);
 const fmt=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
 const budget=()=>(tm(K.clock[1])-tm(K.clock[0])+1440)%1440;
-function spend(m){if(st.over)return false;if(st.done)return true;st.min+=m;if(st.min>=budget()){st.min=budget();st.over=true;st.tab="acc";st.talk=null;snd.bell()}return true}
+function spend(m){if(st.noclock)return true;if(st.over)return false;if(st.done)return true;st.min+=m;if(st.min>=budget()){st.min=budget();st.over=true;st.tab="acc";st.talk=null;snd.bell()}return true}
 let S={cur:null,cs:{}},K=null,st=null,C={},P={},L={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -829,7 +830,7 @@ const ACH=[
  {id:"notips",n:"Ohne Hilfe",d:"Löse einen Fall richtig, ohne einen Tipp zu nehmen.",ok:()=>solved().some(([Kc,s])=>!s.hints)},
  {id:"confess",n:"Geständnis",d:"Bring den Täter zum Reden und klag ihn danach an.",ok:()=>solved().some(([Kc,s])=>s.confessed===Kc.culprit)},
  {id:"clean",n:"Nicht reingelegt",d:"Löse einen Fall, ohne je einen Unschuldigen zu beschuldigen.",ok:()=>solved().some(([Kc,s])=>!s.wrongAcc)},
- {id:"clock",n:"Gegen die Uhr",d:"Löse einen Fall mit mindestens einer Stunde Restzeit.",ok:()=>solved().some(([Kc,s])=>typeof s.min==="number"&&budgetOf(Kc)-s.min>=60)},
+ {id:"clock",n:"Gegen die Uhr",d:"Löse einen Fall mit mindestens einer Stunde Restzeit.",ok:()=>solved().some(([Kc,s])=>!s.noclock&&!s.clockOff&&typeof s.min==="number"&&budgetOf(Kc)-s.min>=60)},
  {id:"perfect",n:"Lupenrein",d:"Hol 100 von 100 Punkten.",ok:()=>solved().some(([Kc,s])=>scoreOf(Kc,s)===100)},
  {id:"thorough",n:"Gründlich",d:"Finde in einem Fall jede einzelne Spur.",ok:()=>CASES.some(Kc=>{const s=S.cs[Kc.id];return s&&Object.keys(Kc.C).every(i=>s.found.includes(i))})},
  {id:"board",n:"Roter Faden",d:"Spann auf einer Pinnwand mindestens fünf Fäden.",ok:()=>CASES.some(Kc=>{const s=S.cs[Kc.id];return s&&s.board&&s.board.links.length>=5})},
@@ -885,7 +886,7 @@ function drawMap(){
 }
 function drawScene(){
  const l=L[st.loc];
- if(st.over&&!st.done){$("scene").innerHTML=`<h2>Die Zeit ist um</h2><p class="read">${K.over}\nDu kannst nichts mehr untersuchen und niemanden mehr befragen. Notizbuch, Zeitleiste, Pinnwand und Alibis bleiben offen.</p><button class="btn pri" data-t="acc">Jetzt Anklage erheben</button>`;return}
+ if(st.over&&!st.done){$("scene").innerHTML=`<h2>Die Zeit ist um</h2><p class="read">${K.over}\nDu kannst nichts mehr untersuchen und niemanden mehr befragen. Notizbuch, Zeitleiste, Pinnwand und Alibis bleiben offen.</p><button class="btn pri" data-t="acc">Jetzt Anklage erheben</button> <button class="btn" id="clockBtn">Ohne Zeitlimit weiterspielen</button>`;return}
  let h=`<h2>${l.n}</h2><p class="intro">${l.i}</p>`+photo(l);
  h+=`<div class="read">${st.last&&st.last.loc===st.loc?st.last.html:""}</div>`;
  if(l.p.length)h+=`<div class="people">`+l.p.map(k=>`<div class="person">${AV(k,56)}<div><b>${P[k].n}</b><small>${P[k].r}</small></div><button class="btn ${st.talk===k?"pri":""}" data-talk="${k}">${st.talk===k?"Im Gespräch":"Befragen"}</button></div>`).join("")+`</div>`;
@@ -903,7 +904,7 @@ function drawScene(){
  $("scene").innerHTML=h;
 }
 function tlRows(){const r=[],key=t=>{const h=+t.slice(0,2);return (K.night&&h<12?h+24:h)*60+ +t.slice(3,5)};st.found.forEach(i=>(C[i].tl||[]).forEach(x=>r.push(x)));return r.sort((a,b)=>key(a[0])-key(b[0]))}
-function drawStats(){const left=budget()-st.min;$("sClock").textContent=fmt(tm(K.clock[0])+st.min);$("sClock").style.color=left<=30&&!st.done?"var(--red)":"";$("sDue").textContent=st.over?"Zeit abgelaufen":K.clock[2];$("sClues").textContent=st.found.length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length}
+function drawStats(){if(st.noclock){$("sClock").textContent="∞";$("sClock").style.color="";$("sDue").textContent="Ohne Zeitlimit";$("sClues").textContent=st.found.length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length;return}const left=budget()-st.min;$("sClock").textContent=fmt(tm(K.clock[0])+st.min);$("sClock").style.color=left<=30&&!st.done?"var(--red)":"";$("sDue").textContent=st.over?"Zeit abgelaufen":K.clock[2];$("sClues").textContent=st.found.length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length}
 function drawLower(){
  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===st.tab));
  let h="";
@@ -911,7 +912,7 @@ function drawLower(){
   h=`<div class="file"><h2>Fallakte</h2>${K.akte}
   <ul class="gallery">${Object.keys(P).map(k=>`<li>${AV(k,88)}<span><b>${P[k].n}</b></span></li>`).join("")}</ul>
   <p><b>So spielst du:</b> Klick im Querschnitt auf einen Raum, untersuche Gegenstände und befrag die Leute dort. Du kannst ihnen Beweise aus deinem Notizbuch vorlegen oder sie direkt beschuldigen. Spuren landen im Notizbuch, Uhrzeiten in der Zeitleiste. Auf der Pinnwand und in der Alibi-Tabelle sortierst du deine Gedanken.</p>
-  <p><b>Die Uhr läuft:</b> Jede neue Untersuchung kostet 5 Minuten, jede Frage, jeder vorgelegte Beweis und jede Beschuldigung 10 Minuten. Schon Gelesenes und Gefragtes kostet nichts. Jetzt ist es ${fmt(tm(K.clock[0])+st.min)} Uhr, ${K.clock[2].replace(" um "," kommt um ").replace("Hamburg kommt um","Ankunft in Hamburg um")}. Danach kannst du nur noch Anklage erheben.</p>
+  ${st.noclock?`<p><b>Ohne Zeitlimit:</b> Du ermittelst in Ruhe, die Uhr ist aus.</p><p><button class="btn" id="clockBtn">Zeitlimit einschalten</button></p>`:`<p><b>Die Uhr läuft:</b> Jede neue Untersuchung kostet 5 Minuten, jede Frage, jeder vorgelegte Beweis und jede Beschuldigung 10 Minuten. Schon Gelesenes und Gefragtes kostet nichts. Jetzt ist es ${fmt(tm(K.clock[0])+st.min)} Uhr, ${K.clock[2].replace(" um "," kommt um ").replace("Hamburg kommt um","Ankunft in Hamburg um")}. Danach kannst du nur noch Anklage erheben.</p><p><button class="btn" id="clockBtn">Ohne Zeitlimit weiterspielen</button></p>`}
   <p>Wenn du dir sicher bist, erhebst du Anklage: Täter, Motiv und deine drei stärksten Beweise.</p>
   <p class="hint">Steckst du fest? Tipps gibt es nur auf Nachfrage, und jeder kostet 5 Punkte.</p>
   <p><button class="btn" id="hintBtn" ${st.hints>=K.HINTS.length?"disabled":""}>${st.hints<K.HINTS.length?"Tipp anzeigen":"Keine Tipps mehr"}</button></p>
@@ -983,8 +984,10 @@ document.addEventListener("click",e=>{
   const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
  if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")st.newc=[];save();return}
  if(t.id==="hintBtn"&&st.hints<K.HINTS.length){st.hints++;all();return}
- if(t.id==="resetBtn"){S.cs[K.id]=st=fresh(K);st.started=true;all();return}
- if(t.id==="startBtn"){st.started=true;all();return}
+ if(t.id==="resetBtn"){const nc=!!st.noclock;S.cs[K.id]=st=fresh(K);st.started=true;st.noclock=nc;st.clockOff=nc;all();return}
+ if(t.id==="startBtn"){st.started=true;st.noclock=false;all();return}
+ if(t.id==="startFree"){st.started=true;st.noclock=true;st.clockOff=true;all();return}
+ if(t.id==="clockBtn"){st.noclock=!st.noclock;if(st.noclock){st.over=false;st.clockOff=true}else if(st.min>=budget()){st.min=Math.max(0,budget()-30)}all();return}
  if(t.id==="evBtn"){if(!$("showEv").value)return;if(!spend(10)||st.over)return all();present(st.talk,$("showEv").value);return}
  if(t.id==="accuseBtn"){if(!spend(10)||st.over)return all();accuse(st.talk);return}
  if(t.id==="sndBtn"){snd.toggle();return}
