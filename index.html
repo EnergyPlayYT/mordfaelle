@@ -144,7 +144,7 @@ details summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44px}
 .lex summary{cursor:pointer;font-weight:600;padding:14px 0;min-height:44px}
 .lex p{color:var(--mut);margin:0 0 14px}
 .tl{display:grid;gap:6px}
-.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;background:var(--pan);padding:10px 14px;border-radius:10px}
+.tl>div{display:grid;grid-template-columns:76px auto minmax(0,1fr);gap:12px;align-items:center;background:var(--pan);padding:10px 14px;border-radius:10px}
 .tl b{font:600 18px Fraunces,serif;color:var(--ice)}
 .empty{color:var(--mut);font-style:italic}
 form.acc{display:grid;gap:18px;max-width:820px}
@@ -207,6 +207,18 @@ nav.top .links{display:flex;gap:4px;flex-wrap:wrap}
 .steps p{color:var(--mut);margin:0}
 footer{border-top:1px solid var(--line);padding:28px max(4vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
 footer p{margin:4px 0}
+.evpick{margin-top:12px}
+.evpanel{margin-top:10px;background:var(--pan2);border-radius:12px;padding:12px;max-height:420px;overflow:auto}
+.evpanel input{width:100%;background:var(--pan);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;margin-bottom:6px}
+.evg h4{font:600 13px/1.3 Inter,sans-serif;color:var(--ice);margin:12px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.evg h4{display:flex;align-items:center;gap:8px}.evg h4 svg{border-radius:50%;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px}.chip svg{width:24px;height:24px;flex:none}
+.tl>div{align-items:center}.tlw{display:flex;gap:4px;min-width:34px}.tlw svg{border-radius:50%;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--pan);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 13px;min-height:40px;font:inherit;font-size:14px;text-align:left}
+.chip:hover,.chip:focus-visible{border-color:var(--ice)}
+.chip.shown{color:var(--mut)}.chip.shown span{color:var(--ice);font-weight:700}
+.acc .evg h4{margin-top:14px}
 .evrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evrow select{flex:1 1 200px;width:auto}
 @media(prefers-reduced-motion:reduce){#toast,.nerv i span{transition:none}}
 </style>
@@ -897,7 +909,7 @@ function drawScene(){
   h+=`<div class="chat" id="chat">`+(ch.length?ch.map(m=>m.r==="u"?`<div class="msg u">${esc(m.t)}</div>`:`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(m.t)}${m.n&&m.n.length?newTxt(m.n):""}</div>`).join(""):`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(K.GREET[st.talk])}</div>`)+(busy===st.talk?`<div class="msg a wait">${first} überlegt …</div>`:"")+`</div>`;
   if(st.confessed===st.talk)h+=`<div class="conf">${first} hat gestanden. Erheb jetzt Anklage, um den Fall abzuschließen.</div>`;
   h+=`<div class="qs">`+p.q.filter(q=>ok(q.req)).map(q=>`<button data-q="${q.id}" class="${st.asked.includes(st.talk+"."+q.id)?"asked":""}">${q.q}</button>`).join("")+`</div>`;
-  h+=`<div class="evrow"><select id="showEv" aria-label="Beweis aus dem Notizbuch"><option value="">Beweis aus dem Notizbuch wählen</option>${st.found.map(i=>`<option value="${i}">${C[i].t}</option>`).join("")}</select><button class="btn" id="evBtn">Vorlegen</button></div>`;
+  h+=`<div class="evpick"><button class="btn ${evOpen?"pri":""}" id="evToggle" aria-expanded="${evOpen}">${evOpen?"Beweisauswahl schließen":`Beweis vorlegen (${st.found.length})`}</button>${evOpen?evPanel(st.talk):""}</div>`;
   h+=`<div class="evrow"><button class="btn ghost" id="accuseBtn">${first} des Mordes beschuldigen</button></div>`;
   h+=`</div>`;
  }
@@ -920,7 +932,7 @@ function drawLower(){
   <p><button class="btn ghost" id="resetBtn">Fall neu starten</button></p></div>`;
  }
  if(st.tab==="notes")h=st.found.length?`<div class="notes">`+st.found.slice().reverse().map(i=>`<div class="note ${st.newc.includes(i)?"fresh":""}"><h3>${C[i].t}</h3><p>${C[i].d}</p></div>`).join("")+`</div>`:`<p class="empty">Noch leer.</p>`;
- if(st.tab==="tl"){const rows=tlRows();h=rows.length?`<div class="tl">`+rows.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+`</div>`:`<p class="empty">Noch keine Uhrzeiten.</p>`}
+ if(st.tab==="tl"){const rows=tlRows();h=rows.length?`<div class="tl">`+rows.map(r=>{const who=whoIn(r[1]);return `<div><b>${r[0]}</b><span class="tlw">${who.map(k=>`<span title="${P[k].n}">${AV(k,34)}</span>`).join("")}</span><span>${r[1]}</span></div>`}).join("")+`</div>`:`<p class="empty">Noch keine Uhrzeiten.</p>`}
  if(st.tab==="alibi"){
   const marks=["","✓","✗","?"],tips=["leer","Alibi bestätigt","Alibi widerlegt","unklar"];
   h=`<div class="file"><h2>Alibi-Tabelle</h2><p class="hint">Nur für dich: Tippe auf ein Feld, um zwischen leer, ✓ (Alibi bestätigt), ✗ (widerlegt) und ? (unklar) zu wechseln. Die Seite prüft nichts und verrät nichts.</p>
@@ -940,7 +952,7 @@ function drawLower(){
   else h=`<form class="acc" id="acc">
    <fieldset><legend>Wer ist der Täter?</legend><div class="opts">${Object.entries(P).map(([k,p])=>`<label><input type="radio" name="who" value="${k}" id="w-${k}">${p.n}</label>`).join("")}</div></fieldset>
    <fieldset><legend>Warum?</legend><select id="mot"><option value="">Motiv wählen</option>${K.MOT.map((m,i)=>`<option value="${i}">${m}</option>`).join("")}</select></fieldset>
-   <fieldset><legend>Deine drei stärksten Beweise</legend>${st.found.length?`<div class="opts">${st.found.map(i=>`<label><input type="checkbox" name="ev" value="${i}" id="e-${i}">${C[i].t}</label>`).join("")}</div>`:`<p class="empty">Du hast noch keine Beweise gesammelt.</p>`}</fieldset>
+   <fieldset><legend>Deine drei stärksten Beweise</legend>${st.found.length?evGroups().map(([name,ids,pk])=>`<div class="evg"><h4>${pk?AV(pk,30):""}${name}</h4><div class="opts">${ids.map(i=>`<label><input type="checkbox" name="ev" value="${i}" id="e-${i}">${C[i].t}</label>`).join("")}</div></div>`).join(""):`<p class="empty">Du hast noch keine Beweise gesammelt.</p>`}</fieldset>
    <div><button class="btn pri" type="submit">Anklage erheben</button> <span class="hint" id="accMsg"></span></div></form>`;
  }
  $("lower").innerHTML=h;
@@ -963,7 +975,22 @@ function go(l){if(!L[l])return;st.loc=l;st.talk=null;st.last=null;if(!st.visited
 
 /* ---------- Beweise vorlegen und beschuldigen ---------- */
 function say(k,u,t,g){const n=give(g);const ch=st.chats[k]||(st.chats[k]=[]);ch.push({r:"u",t:u},{r:"a",t,n});all()}
-function present(k,id){if(!id)return;const e=(K.EV[k]||{})[id],v=e===undefined?K.EV[k].no:e,[t,g]=Array.isArray(v)?v:[v,[]];
+/* ---------- Gesichter zu Namen ---------- */
+function whoIn(txt){const pos=w=>{const m=new RegExp("(^|[^A-Za-zÄÖÜäöüß])"+w+"s?(?=[^A-Za-zÄÖÜäöüß]|$)").exec(txt);return m?m.index:-1};
+ return Object.keys(P).map(k=>{const parts=P[k].n.replace("Dr. ","").split(" "),first=parts[0],last=parts[parts.length-1];let i=pos(first);if(i<0&&!K.akte.includes(last))i=pos(last);return [k,i]}).filter(([,i])=>i>=0).sort((x,y)=>x[1]-y[1]).map(([k])=>k)}
+/* ---------- Beweise gruppiert ---------- */
+let evOpen=false,evQ="";
+function evGroups(){const o={},order=[];const add=(g,key,name)=>{if(!o[g])o[g]={key,name}};
+ Object.entries(L).forEach(([lk,l])=>{order.push(["l:"+lk,"Gefunden: "+l.n,""]);l.it.forEach(it=>(it.g||[]).forEach(g=>add(g,"l:"+lk)))});
+ Object.entries(P).forEach(([pk,p])=>{order.push(["p:"+pk,"Aussagen von "+p.n,pk]);(p.q||[]).forEach(q=>(q.g||[]).forEach(g=>add(g,"p:"+pk)));Object.values(K.EV[pk]||{}).forEach(v=>{if(Array.isArray(v))v[1].forEach(g=>add(g,"p:"+pk))})});
+ return order.map(([key,name,pk])=>[name,st.found.filter(i=>(o[i]||{}).key===key),pk]).filter(([,ids])=>ids.length)}
+function itemLabel(id){for(const l of Object.values(L))for(const it of l.it)if((it.g||[]).includes(id))return it.l;return null}
+function evPanel(k){const sh=(st.shown||{})[k]||[];
+ return `<div class="evpanel"><input type="search" id="evFilter" placeholder="Beweise durchsuchen …" value="${esc(evQ)}" aria-label="Beweise durchsuchen">`
+ +evGroups().map(([name,ids,pk])=>`<div class="evg"><h4>${pk?AV(pk,30):""}${name}</h4><div class="chips">${ids.map(i=>`<button class="chip ${sh.includes(i)?"shown":""}" data-ev="${i}" data-s="${esc((C[i].t+" "+C[i].d).toLowerCase())}" title="${esc(C[i].d)}">${itemLabel(i)?icon(itemLabel(i)):""}${C[i].t}${sh.includes(i)?' <span aria-label="schon vorgelegt">✓</span>':""}</button>`).join("")}</div></div>`).join("")
+ +`<p class="hint">Mit ✓ markiert: Das hast du dieser Person schon gezeigt.</p></div>`}
+function evFilterApply(){const f=evQ.trim().toLowerCase();document.querySelectorAll(".evpanel .evg").forEach(g=>{let any=false;g.querySelectorAll(".chip").forEach(c=>{const m=!f||c.dataset.s.includes(f);c.hidden=!m;any=any||m});g.hidden=!any})}
+function present(k,id){if(!id)return;st.shown=st.shown||{};const sl=st.shown[k]||(st.shown[k]=[]);if(!sl.includes(id))sl.push(id);const e=(K.EV[k]||{})[id],v=e===undefined?K.EV[k].no:e,[t,g]=Array.isArray(v)?v:[v,[]];
  st.nerv[k]=Math.min(100,(st.nerv[k]??20)+(e!==undefined?10:0));say(k,`(Legt vor: ${C[id].t})`,t,g)}
 function accuse(k){const first=P[k].n.replace("Dr. ","").split(" ")[0];let t;
  if(k===K.culprit){if(K.conf(has)){t=K.confess;st.confessed=k;st.nerv[k]=100}else{t=K.deny;st.nerv[k]=Math.min(100,(st.nerv[k]??20)+20)}}
@@ -979,7 +1006,9 @@ document.addEventListener("click",e=>{
  if(t.dataset.go)return go(t.dataset.go);
  if(t.dataset.it!==undefined){const i=+t.dataset.it,it=L[st.loc].it[i];const key=st.loc+"."+i;if(!st.seenIt.includes(key)){if(!spend(5))return all();st.seenIt.push(key)}if(st.over){all();return}const n=give(it.g);
   st.last={loc:st.loc,html:esc(it.x)+(it.g?"\n\n"+it.g.map(x=>C[x].d).join("\n\n"):"")+newTxt(n)};all();return}
- if(t.dataset.talk){st.talk=st.talk===t.dataset.talk?null:t.dataset.talk;all();return}
+ if(t.dataset.talk){st.talk=st.talk===t.dataset.talk?null:t.dataset.talk;evOpen=false;evQ="";all();return}
+ if(t.id==="evToggle"){evOpen=!evOpen;all();if(evOpen){evFilterApply();const f=$("evFilter");if(f)f.focus({preventScroll:true})}return}
+ if(t.dataset.ev){if(!spend(10)||st.over)return all();evOpen=false;present(st.talk,t.dataset.ev);return}
  if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key)){if(!spend(10))return all();st.asked.push(key)}if(st.over){all();return}
   const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
  if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")st.newc=[];save();return}
@@ -1019,7 +1048,7 @@ document.addEventListener("pointermove",e=>{if(!drag)return;if(Math.hypot(e.clie
 document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();return}
  const id=d.p.id;if(!pick){pick=id}else if(pick===id){pick=null}else{const L2=st.board.links,i=L2.findIndex(l=>(l[0]===pick&&l[1]===id)||(l[1]===pick&&l[0]===id));if(i>=0)L2.splice(i,1);else L2.push([pick,id]);pick=null;snd.pin()}
  drawLower();save();checkAch()});
-document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.an&&st){st.anote[e.target.dataset.an]=e.target.value;save()}});
+document.addEventListener("input",e=>{if(e.target.id==="evFilter"){evQ=e.target.value;evFilterApply();return}if(e.target.dataset&&e.target.dataset.an&&st){st.anote[e.target.dataset.an]=e.target.value;save()}});
 
 /* ---------- Geräusche (selbst erzeugt, kein Download) ---------- */
 const snd=(()=>{let ctx=null,bed=null,on=false;
