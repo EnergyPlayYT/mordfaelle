@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mordfälle zum Selberlösen</title>
+<meta name="description" content="Drei Mordfälle zum Selberlösen: Untersuche Tatorte, befrage gezeichnete Verdächtige, leg ihnen Beweise vor und überführe den Täter. Kostenlos im Browser.">
+<meta property="og:title" content="Mordfälle zum Selberlösen">
+<meta property="og:description" content="Drei Krimis, drei Level: Theater, Berghotel, Nachtzug. Findest du den Täter?">
+<meta name="theme-color" content="#22111a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322111a'/%3E%3Ccircle cx='27' cy='27' r='13' fill='none' stroke='%238fd3ea' stroke-width='6'/%3E%3Cpath d='M37 37 L52 52' stroke='%238fd3ea' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#22111a;--pan:#311a25;--pan2:#3d2130;--ink:#f6eef1;--mut:#cdb8c1;--ice:#8fd3ea;--red:#ff6b7f;--line:#57364a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px)}
+h3{font-size:20px}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.rm:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+[hidden]{display:none!important}
+header{padding:16px max(4vw,16px) 8px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;max-width:1300px;margin:0 auto}
+header p{color:var(--mut);max-width:62ch}
+.kick{color:var(--ice);font-weight:600;margin:0 0 6px}
+.stats{display:flex;gap:20px;flex-wrap:wrap;align-items:end}
+.stats b{display:block;font:600 28px/1 Fraunces,serif;color:var(--ice)}
+.stats span{font-size:13px;color:var(--mut)}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;padding:8px max(4vw,16px) 24px;max-width:1300px;margin:0 auto}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+#mapBox svg{width:100%;height:auto;display:block;border-radius:14px;background:#150a10}
+.rm{cursor:pointer}
+.rm .f{fill:#f4e3c3;stroke:#5b3a2e;stroke-width:2}
+.rm:hover .f{fill:#fff1d6}
+.rm.cur .f{fill:#fff6e4;stroke:var(--ice);stroke-width:5}
+.rm text{font:600 17px Inter,sans-serif;fill:#2b1621;text-anchor:middle;pointer-events:none}
+.rm .chk{fill:var(--ice);opacity:0}
+.rm.seen .chk{opacity:1}
+.snow circle{fill:#fff;opacity:.85;animation:fall linear infinite}
+.tw{animation:tw 3s ease-in-out infinite}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(560px)}}
+@keyframes tw{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.snow circle,.tw{animation:none}}
+.locs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.locs button,.btn{background:var(--pan2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px}
+.locs button[aria-current=true]{background:var(--ice);color:#14232b;border-color:var(--ice)}
+.btn.pri{background:var(--ice);color:#14232b;border-color:var(--ice);font-weight:600}
+.btn.ghost{background:none}
+.btn:disabled{opacity:.45;cursor:default}
+section.panel{background:var(--pan);border-radius:16px;padding:20px}
+.scene .intro{color:var(--mut)}
+.items{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.items .btn.done{color:var(--mut)}
+.items .btn.done::before{content:"✓ ";color:var(--ice);font-weight:700}
+.read{background:var(--pan2);border-left:4px solid var(--ice);padding:12px 16px;border-radius:8px;margin:12px 0;white-space:pre-line}
+.read:empty{display:none}
+.newc{display:block;margin-top:8px;font-size:14px;color:var(--ice);font-weight:600}
+.people{display:grid;gap:10px;margin-top:16px}
+.person{display:flex;gap:12px;align-items:center;background:var(--pan2);padding:10px 12px;border-radius:12px}
+.person div{flex:1}
+.person small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
+.face{border-radius:50%;flex:none;display:block}
+.talk{margin-top:16px}
+.thead{display:flex;gap:16px;align-items:center;margin-bottom:8px}
+.thead small{color:var(--mut);font-size:14px;display:block;margin-top:4px}
+.talk .qs{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.talk .qs button{text-align:left;background:none;border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+.talk .qs button.asked{color:var(--mut)}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto;padding:4px 2px;margin:10px 0}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;white-space:pre-line}
+.msg.u{align-self:flex-end;background:var(--ice);color:#14232b;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--pan2);border-bottom-left-radius:4px}
+.msg.a b{color:var(--ice);display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}
+.msg.wait{color:var(--mut);font-style:italic}
+#askF{display:grid;gap:8px}
+#askIn{font:16px/1.4 Inter,sans-serif;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:64px;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row select{flex:1 1 200px;width:auto}
+.nerv{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut)}
+.nerv i{flex:1;height:8px;background:var(--pan2);border-radius:4px;overflow:hidden;max-width:220px}
+.nerv i span{display:block;height:100%;background:var(--red);transition:width .5s}
+.conf{background:var(--red);color:#2a0b12;padding:12px 16px;border-radius:12px;font-weight:600;margin-top:10px}
+details summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(4vw,16px);max-width:1300px;margin:0 auto}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ice)}
+.cnt{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--pan2);font-size:13px;color:var(--ink)}
+.lower{padding:16px max(4vw,16px) 48px;max-width:1300px;margin:0 auto}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.note{background:var(--pan);border-radius:12px;padding:14px 16px}
+.note h3{font-size:17px;font-family:Inter,sans-serif;margin-bottom:4px}
+.note p{color:var(--mut);font-size:15px;margin:0}
+.note.fresh{outline:2px solid var(--ice)}
+.tl{display:grid;gap:6px}
+.tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;background:var(--pan);padding:10px 14px;border-radius:10px}
+.tl b{font:600 18px Fraunces,serif;color:var(--ice)}
+.empty{color:var(--mut);font-style:italic}
+form.acc{display:grid;gap:18px;max-width:820px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+legend{font-weight:600;padding:0 6px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;gap:8px;align-items:center;background:var(--pan);padding:10px 12px;border-radius:10px;min-height:44px}
+select{font-size:16px;background:var(--pan);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px;min-height:44px;width:100%}
+input[type=radio],input[type=checkbox]{width:20px;height:20px;accent-color:var(--ice)}
+.result{background:var(--pan);border-radius:16px;padding:20px;max-width:900px}
+.score{font:600 64px/1 Fraunces,serif;color:var(--ice);margin:0}
+.bad{color:var(--red)}
+.sol li{margin:6px 0}
+.hint{margin-top:14px;color:var(--mut);font-size:15px}
+.file{background:var(--pan);border-radius:16px;padding:20px;max-width:900px}
+.gallery{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0;padding:0;list-style:none}
+.gallery li{display:flex;flex-direction:column;align-items:center;gap:6px;width:110px;text-align:center;font-size:14px;line-height:1.3}
+.stamp{display:inline-block;transform:rotate(-6deg);border:5px solid var(--ice);color:var(--ice);font:600 clamp(36px,7vw,60px)/1 Fraunces,serif;padding:8px 22px;border-radius:10px;margin:6px 0 16px}
+.stamp.bad{border-color:var(--red);color:var(--red)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--ice);color:#14232b;padding:12px 20px;border-radius:14px;font-weight:600;box-shadow:0 10px 30px #0008;z-index:20;transition:transform .35s;max-width:calc(100% - 32px)}
+#toast:not(.on){visibility:hidden;transition:transform .35s,visibility 0s .35s}
+#toast.on{transform:translate(-50%,0)}
+#intro{position:fixed;inset:0;z-index:30;background:linear-gradient(#140910e6,#22111af2);display:grid;place-items:center;padding:20px;overflow:auto}
+#intro>div{max-width:580px;text-align:center}
+#intro h1{font-size:clamp(38px,7vw,64px);margin-bottom:16px}
+#intro p{color:var(--mut);font-size:17px}
+#intro .gallery{justify-content:center}
+#intro .btn{margin:18px 6px 0;font-size:18px;padding:14px 28px}
+#levels{max-width:1300px;margin:0 auto;padding:28px max(4vw,16px) 56px}
+#levels>p{color:var(--mut);max-width:62ch}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:22px}
+.card{background:var(--pan);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.card .art{height:150px;display:block;width:100%}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card .lv{display:flex;justify-content:space-between;gap:10px;color:var(--ice);font-weight:600;font-size:14px}
+.card .dots{letter-spacing:3px}
+.card p{color:var(--mut);margin:0}
+.card .faces{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.card .btn{margin-top:auto}
+.card.lock{opacity:.6}
+.card .done{color:var(--ice);font-weight:600}
+nav.top{position:sticky;top:0;z-index:15;background:#1a0c13f2;border-bottom:1px solid var(--line)}
+nav.top div.in{max-width:1300px;margin:0 auto;padding:0 max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;flex-wrap:wrap}
+nav.top a{color:var(--ink);text-decoration:none;font-weight:600;padding:10px 8px;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+nav.top a:hover{color:var(--ice)}
+nav.top .brand{font:600 22px Fraunces,serif}
+nav.top .links{display:flex;gap:4px;flex-wrap:wrap}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center}
+@media(max-width:800px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero h1{font-size:clamp(40px,6vw,64px)}
+.hero p{font-size:18px}
+.hero .btn{margin-top:14px;font-size:18px;padding:14px 26px}
+#heroArt svg{width:100%;height:auto;display:block}
+.how{margin-top:56px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.steps div{background:var(--pan);border-radius:16px;padding:18px;border-top:4px solid var(--ice)}
+.steps h3{font-size:19px;margin-bottom:6px}
+.steps p{color:var(--mut);margin:0}
+footer{border-top:1px solid var(--line);padding:28px max(4vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
+footer p{margin:4px 0}
+.evrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.evrow select{flex:1 1 200px;width:auto}
+@media(prefers-reduced-motion:reduce){#toast,.nerv i span{transition:none}}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Hauptmenü"><div class="in"><a href="#faelle" class="brand">Mordfälle</a><div class="links"><a href="#faelle">Alle Fälle</a><a href="#so-gehts">So geht's</a></div></div></nav>
+
+<section id="levels" hidden>
+  <div class="hero">
+    <div>
+      <p class="kick">Drei Fälle, drei Schwierigkeitsstufen</p>
+      <h1>Mordfälle zum Selberlösen</h1>
+      <p>Ein Theater, ein eingeschneites Berghotel, ein Nachtzug. Untersuche die Tatorte, befrag die Verdächtigen, leg ihnen deine Beweise vor und erhebe Anklage. Jeder gelöste Fall schaltet den nächsten frei.</p>
+      <a class="btn pri" href="#faelle" id="heroBtn" style="display:inline-block;text-decoration:none">Zu den Fällen</a>
+    </div>
+    <div id="heroArt" aria-hidden="true"></div>
+  </div>
+  <h2 id="faelle" style="margin-top:48px;scroll-margin-top:80px">Die Fälle</h2>
+  <div class="cards" id="cards"></div>
+  <section class="how" id="so-gehts" style="scroll-margin-top:80px">
+    <h2>So geht's</h2>
+    <div class="steps">
+      <div><h3>Tatort untersuchen</h3><p>Klick im Querschnitt auf einen Raum und schau dir alles genau an. Jede Spur landet in deinem Notizbuch.</p></div>
+      <div><h3>Verdächtige befragen</h3><p>Stell Fragen, leg Beweise vor und beobachte, wer nervös wird. Nicht jeder sagt die Wahrheit.</p></div>
+      <div><h3>Zeitleiste prüfen</h3><p>Alle Uhrzeiten aus Spuren und Aussagen landen in einer Zeitleiste. Wer war wann wo?</p></div>
+      <div><h3>Anklage erheben</h3><p>Nenne Täter, Motiv und deine drei stärksten Beweise. Tipps gibt es nur, wenn du danach fragst.</p></div>
+    </div>
+  </section>
+</section>
+
+<div id="game" hidden>
+<header>
+  <div>
+    <p class="kick" id="hKick"></p>
+    <h1 id="hTitle"></h1>
+    <p id="hSub"></p>
+  </div>
+  <div class="stats">
+    <div><b id="sClues">0</b><span>Spuren gefunden</span></div>
+    <div><b id="sAsk">0</b><span>Gespräche</span></div>
+    <div><button class="btn" id="backBtn">Alle Fälle</button></div>
+  </div>
+</header>
+
+<main>
+  <div>
+    <div id="mapBox"></div>
+    <div class="locs" id="locs"></div>
+  </div>
+  <section class="panel scene" id="scene" aria-live="polite"></section>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" data-t="akte" id="t-akte">Fallakte</button>
+  <button role="tab" data-t="notes" id="t-notes">Notizbuch<span class="cnt" id="cN">0</span></button>
+  <button role="tab" data-t="tl" id="t-tl">Zeitleiste<span class="cnt" id="cT">0</span></button>
+  <button role="tab" data-t="acc" id="t-acc">Anklage erheben</button>
+</nav>
+<div class="lower" id="lower"></div>
+</div>
+
+<footer><p>Mordfälle zum Selberlösen · Alle Personen, Orte und Ereignisse sind frei erfunden.</p><p>Dein Spielstand wird nur in deinem Browser gespeichert.</p></footer>
+<div id="toast" role="status"></div>
+<div id="intro" hidden>
+  <div>
+    <p class="kick" id="iKick"></p>
+    <h1 id="iTitle"></h1>
+    <p id="iText"></p>
+    <ul class="gallery" id="iFaces"></ul>
+    <button class="btn ghost" id="iBack">Zurück</button><button class="btn pri" id="startBtn">Fall übernehmen</button>
+  </div>
+</div>
+
+<script>
+{
+/* ---------- Gesichter ---------- */
+const HAIR={
+ bob:[`<path d="M29 44 Q27 19 50 19 Q73 19 71 44 L72 63 Q63 65 60 58 L40 58 Q37 65 28 63Z"/>`,`<path d="M32 42 Q33 22 52 22 Q69 23 69 42 Q61 29 46 30 Q38 32 32 42Z"/>`],
+ long:[`<path d="M29 42 Q27 18 50 18 Q73 18 71 42 L74 82 Q62 80 62 62 L38 62 Q38 80 26 82Z"/>`,`<path d="M32 42 Q33 22 52 22 Q69 23 69 42 Q61 29 46 30 Q38 32 32 42Z"/>`],
+ bun:[`<circle cx="50" cy="20" r="9"/>`,`<path d="M31 43 Q30 22 50 22 Q70 22 69 43 Q66 30 50 29 Q34 30 31 43Z"/>`],
+ messy:[``,`<path d="M31 42 Q29 21 46 19 L45 25 L51 17 L53 24 L60 18 L59 25 Q71 25 69 42 Q65 31 57 29 Q49 33 41 29 Q34 33 31 42Z"/>`],
+ pixie:[``,`<path d="M31 45 Q28 21 50 20 Q72 21 69 43 Q66 28 55 28 Q45 35 33 36Z"/>`],
+ curls:[``,`<circle cx="35" cy="34" r="6"/><circle cx="40" cy="26" r="7"/><circle cx="50" cy="22.5" r="7.5"/><circle cx="60" cy="26" r="7"/><circle cx="65" cy="34" r="6"/><circle cx="45" cy="29" r="5"/><circle cx="56" cy="29" r="5"/>`],
+ slick:[``,`<path d="M32 41 Q31 21 50 21 Q69 21 68 41 Q66 30 60 28 Q50 26 40 30 Q35 32 32 41Z"/>`],
+ bald:[``,`<path d="M33 46 Q31 37 35 33 L37 47Z M67 46 Q69 37 65 33 L63 47Z"/>`]
+};
+const SH0=`<path d="M8 100 Q12 74 50 71 Q88 74 92 100Z" fill="CC"/>`;
+const CL={
+ blazer:`${SH0}<path d="M42 72 L50 88 L58 72Z" fill="#f4efe9"/><path d="M42 72 L50 88 L36 80Z M58 72 L50 88 L64 80Z" fill="#000" opacity=".28"/>`,
+ apron:`${SH0}<path d="M30 100 L34 78 Q50 74 66 78 L70 100Z" fill="#f6f2ea"/><path d="M36 79 L40 72 M64 79 L60 72" stroke="#f6f2ea" stroke-width="3"/>`,
+ hoodie:`${SH0}<path d="M30 78 Q50 90 70 78 Q66 70 50 70 Q34 70 30 78Z" fill="#000" opacity=".2"/><path d="M45 82 L44 94 M55 82 L56 94" stroke="#e9e4dc" stroke-width="1.6" stroke-linecap="round"/>`,
+ turtle:`${SH0}<rect x="40" y="60" width="20" height="14" rx="4" fill="CC"/><rect x="40" y="60" width="20" height="14" rx="4" fill="#fff" opacity=".12"/>`,
+ scarf:`${SH0}<path d="M34 70 Q50 80 66 70 L68 78 Q50 88 32 78Z" fill="C2"/><path d="M58 78 L62 98 L54 98 L54 80Z" fill="C2"/>`,
+ cardigan:`${SH0}<path d="M43 72 L50 86 L57 72Z" fill="#eef0f2"/><path d="M50 86 L50 100" stroke="#000" opacity=".3" stroke-width="1.5"/><circle cx="47" cy="90" r="1.3" fill="#000" opacity=".35"/><circle cx="47" cy="96" r="1.3" fill="#000" opacity=".35"/>`,
+ uniform:`${SH0}<path d="M42 72 L50 86 L58 72Z" fill="#f4efe9"/><path d="M48.5 74 L51.5 74 L52.5 88 L50 91 L47.5 88Z" fill="C2"/><circle cx="38" cy="90" r="1.6" fill="#e6c36a"/><circle cx="62" cy="90" r="1.6" fill="#e6c36a"/>`
+};
+const MOUTH={red:`<path d="M45 57.5 Q50 55.5 55 57.5 Q50 60.5 45 57.5Z" fill="#b3203a"/>`,smile:`<path d="M44 56.5 Q50 61.5 56 56.5" stroke="MC" stroke-width="1.6" fill="none" stroke-linecap="round"/>`,flat:`<path d="M45.5 57.5 L54.5 57.3" stroke="MC" stroke-width="1.6" stroke-linecap="round"/>`,down:`<path d="M45 57.5 Q50 55.8 55 57.5" stroke="MC" stroke-width="1.5" fill="none" stroke-linecap="round"/>`,smirk:`<path d="M45.5 59 Q51 61 55.5 58" stroke="MC" stroke-width="1.4" fill="none" stroke-linecap="round"/>`};
+const BROW={arch:"M39 40.5 Q43 38.5 47 40.5 M53 40.5 Q57 38.5 61 40.5",flat:"M38.5 41 L47 40 M53 40 L61.5 41",raised:"M38.5 40.5 Q43 39.5 47 41 M53 39.5 Q57 36.5 61.5 39",worried:"M39 40 Q43 41 47 39 M53 39 Q57 41 61 40"};
+const EYES=`<ellipse cx="43" cy="45" rx="2" ry="2.4" fill="#22151a"/><ellipse cx="57" cy="45" rx="2" ry="2.4" fill="#22151a"/><circle cx="43.6" cy="44.2" r=".7" fill="#fff"/><circle cx="57.6" cy="44.2" r=".7" fill="#fff"/>`;
+function face(p,s){
+ const f=p.f,ex=f.ex||[],hc=f.hc,bc=f.bc||hc;
+ const under=(ex.includes("beard")?`<path d="M33 47 Q34 68 50 68 Q66 68 67 47 Q63 57 56 56 Q50 54.5 44 56 Q37 57 33 47Z" fill="${hc}"/>`:"")+(ex.includes("stubble")?`<path d="M36 52 Q38 65 50 66 Q62 65 64 52 Q60 60 50 60 Q40 60 36 52Z" fill="${hc}" opacity=".3"/>`:"")+(ex.includes("mustache")?`<path d="M43 55 Q50 52 57 55 Q50 54.5 43 55Z" fill="${hc}" stroke="${hc}" stroke-width="2"/>`:"");
+ const over=(ex.includes("cheeks")?`<circle cx="40" cy="52" r="3.5" fill="#e48a8a" opacity=".45"/><circle cx="60" cy="52" r="3.5" fill="#e48a8a" opacity=".45"/>`:"")+(ex.includes("tired")?`<path d="M40 49 Q43 50.5 46 49 M54 49 Q57 50.5 60 49" stroke="${f.sh}" stroke-width="1" fill="none"/>`:"");
+ const top=(ex.includes("cap")?`<path d="M30 32 Q31 18 50 17 Q69 18 70 32Z" fill="${f.cc}"/><path d="M28 32 L72 32 Q74 36 64 37 L36 37 Q26 36 28 32Z" fill="#1d1d24"/><rect x="45" y="22" width="10" height="5" rx="1" fill="#e6c36a"/>`:"")
+  +(ex.includes("glassesRound")?`<circle cx="43" cy="45" r="5.2" stroke="#6b4434" stroke-width="1.3" fill="none"/><circle cx="57" cy="45" r="5.2" stroke="#6b4434" stroke-width="1.3" fill="none"/><path d="M48.2 45 L51.8 45" stroke="#6b4434" stroke-width="1.3"/>`:"")
+  +(ex.includes("glassesSquare")?`<rect x="37" y="41" width="11.5" height="8" rx="2" stroke="#1d2433" stroke-width="1.5" fill="#fff" fill-opacity=".12"/><rect x="51.5" y="41" width="11.5" height="8" rx="2" stroke="#1d2433" stroke-width="1.5" fill="#fff" fill-opacity=".12"/><path d="M48.5 44 L51.5 44" stroke="#1d2433" stroke-width="1.5"/>`:"")
+  +(ex.includes("earrings")?`<circle cx="33" cy="53" r="1.8" fill="#fff"/><circle cx="67" cy="53" r="1.8" fill="#fff"/>`:"");
+ const h=HAIR[f.hair];
+ return `<svg width="${s}" height="${s}" viewBox="0 0 100 100" class="face" aria-hidden="true"><rect width="100" height="100" fill="${p.c}"/><circle cx="50" cy="44" r="36" fill="#fff" opacity=".18"/><g fill="${hc}">${h[0]}</g>${CL[f.cl].replace(/CC/g,f.cc).replace(/C2/g,f.c2||"#a3263c")}<rect x="43" y="57" width="14" height="16" rx="3" fill="${f.sh}"/><ellipse cx="33.5" cy="46" rx="3.5" ry="5" fill="${f.sh}"/><ellipse cx="66.5" cy="46" rx="3.5" ry="5" fill="${f.sh}"/><ellipse cx="50" cy="44" rx="17" ry="21" fill="${f.sk}"/>${under}<path d="${BROW[f.brow||"arch"]}" stroke="${bc}" stroke-width="1.6" fill="none" stroke-linecap="round"/>${EYES}<path d="M50 47 Q48.5 52 51 53" stroke="${f.sh}" stroke-width="1.3" fill="none"/>${over}${MOUTH[f.mouth||"flat"].replace(/MC/g,f.mc||"#9b4a43")}<g fill="${hc}">${h[1]}</g>${top}</svg>`;
+}
+
+/* ---------- Karten ---------- */
+const RM=(id,label,x,y,w,h,ty,inner,fs)=>`<g class="rm" data-l="${id}" tabindex="0" role="button" aria-label="${label}"><rect class="f" x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>${inner||""}<text x="${x+w/2}" y="${ty}"${fs?` style="font-size:${fs}px"`:""}>${label}</text><circle class="chk" cx="${x+w-10}" cy="${y+10}" r="6"/></g>`;
+
+const MAP_HOTEL=`<svg viewBox="0 0 640 540" role="group" aria-label="Querschnitt des Hotels, Räume anklickbar">
+<defs><linearGradient id="skyH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140910"/><stop offset="1" stop-color="#43202f"/></linearGradient><linearGradient id="pool" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8e0f0"/><stop offset="1" stop-color="#4f9fbd"/></linearGradient></defs>
+<rect width="640" height="540" fill="url(#skyH)"/><circle cx="90" cy="60" r="26" fill="#f3ecdf" opacity=".9"/>
+<path d="M0 260 L110 120 L190 210 L300 90 L420 230 L520 140 L640 250 V540 H0Z" fill="#4c2a3b"/>
+<path d="M110 120 L135 152 L118 148 L100 160Z M300 90 L330 128 L305 122 L282 136Z M520 140 L548 172 L527 168 L505 176Z" fill="#efe9ee"/>
+<path d="M0 330 Q160 290 320 330 T640 320 V540 H0Z" fill="#5d3649"/>
+<polygon points="30,205 270,118 510,205" fill="#3a1f2c"/><path d="M30 205 L270 118 L510 205" fill="none" stroke="#f5f2f5" stroke-width="7" stroke-linecap="round"/>
+<rect x="40" y="205" width="460" height="225" fill="#cbbfb3" stroke="#5b3a2e" stroke-width="3"/>
+<rect x="500" y="70" width="100" height="360" fill="#bfb2a6" stroke="#5b3a2e" stroke-width="3"/>
+<polygon points="490,72 550,8 610,72" fill="#3a1f2c"/><path d="M490 72 L550 8 L610 72" fill="none" stroke="#f5f2f5" stroke-width="6" stroke-linecap="round"/>
+<path d="M512 410 L588 380 L512 350 L588 320 L512 290 L588 260 L512 230 L588 200 L512 175" fill="none" stroke="#7a5a4c" stroke-width="5"/>
+<rect x="40" y="430" width="460" height="90" fill="#8f8176"/><path d="M0 428 Q120 420 250 428 T640 426 V436 H0Z" fill="#f2f5f7"/>
+${RM("turm","Büro",508,80,84,88,104,`<rect x="522" y="128" width="56" height="10" fill="#6b4434"/><rect x="540" y="112" width="20" height="16" fill="#9fd3e6"/>`)}
+${RM("z12","Zimmer 12",50,215,140,95,245,`<rect x="62" y="272" width="60" height="22" fill="#b98a8a"/><rect x="62" y="266" width="18" height="10" fill="#fff"/><rect x="160" y="260" width="20" height="34" fill="#c9c9c9"/>`)}
+${RM("z7","Zimmer 7",200,215,140,95,245,`<rect x="216" y="270" width="54" height="8" fill="#6b4434"/><rect x="226" y="256" width="30" height="14" fill="#4a5560"/><rect x="292" y="272" width="38" height="22" fill="#8a9fb9"/>`)}
+<rect x="350" y="215" width="140" height="95" rx="3" fill="#6e5a55"/><text x="420" y="268" font-size="15" text-anchor="middle" fill="#d9cbc4" font-family="Inter">Flur, Zimmer 3–6</text>
+${RM("saal","Speisesaal",50,320,110,105,350,`<rect x="66" y="392" width="78" height="8" fill="#6b4434"/><rect x="100" y="380" width="4" height="12" fill="#fff"/>`)}
+${RM("kueche","Küche",170,320,100,105,350,`<rect x="182" y="385" width="76" height="30" fill="#9a9a9a"/><rect x="190" y="372" width="18" height="13" fill="#555"/>`)}
+${RM("rez","Rezeption",280,320,100,105,350,`<rect x="290" y="390" width="80" height="25" fill="#6b4434"/><rect x="300" y="372" width="26" height="18" fill="#2f3a46"/><rect x="346" y="368" width="22" height="22" fill="#555"/>`)}
+${RM("bar","Bar",390,320,100,105,350,`<rect x="400" y="392" width="80" height="22" fill="#6b4434"/><rect x="410" y="370" width="6" height="22" fill="#4c8a6a"/><rect x="424" y="374" width="6" height="18" fill="#a5523e"/>`)}
+${RM("spa","Spa",50,440,440,72,470,`<rect x="200" y="480" width="200" height="22" rx="4" fill="url(#pool)"/>`)}
+<g class="snow">${Array.from({length:40},(_,i)=>`<circle cx="${(i*53)%640}" cy="0" r="${1+(i%3)}" style="animation-duration:${6+(i%7)}s;animation-delay:-${(i*1.3)%12}s"/>`).join("")}</g></svg>`;
+
+const MAP_THEATER=`<svg viewBox="0 0 640 540" role="group" aria-label="Querschnitt des Theaters, Räume anklickbar">
+<rect width="640" height="540" fill="#1c0b12"/>
+<rect x="20" y="30" width="600" height="480" rx="6" fill="#3a1520"/>
+<path d="M20 30 L620 30 L620 46 L20 46Z" fill="#5a2030"/>
+<rect x="160" y="140" width="430" height="210" fill="#2a0e16"/>
+${RM("schnur","Schnürboden",160,56,430,76,80,`<path d="M210 98 L560 98" stroke="#6b4434" stroke-width="5"/><path d="M260 98 V132 M330 98 V132 M400 98 V132 M470 98 V132" stroke="#8a6a50" stroke-width="2"/><rect x="392" y="104" width="16" height="22" rx="4" fill="#9b8a6a"/>`)}
+${RM("buehne","Bühne",190,150,370,190,178,`<path d="M190 150 Q215 245 198 340 L190 340Z M560 150 Q535 245 552 340 L560 340Z" fill="#a3263c"/><rect x="190" y="318" width="370" height="22" fill="#6b4434"/><circle cx="375" cy="318" r="4" fill="#f4e3c3"/><rect x="250" y="270" width="50" height="48" fill="#8a7a6a"/><rect x="420" y="250" width="70" height="68" fill="#7a8a9a"/><path d="M375 132 V230" stroke="#8a6a50" stroke-width="2" stroke-dasharray="4 4"/>`)}
+<path d="M445 352 V140 M459 352 V140 M445 170 H459 M445 200 H459 M445 230 H459 M445 260 H459 M445 290 H459 M445 320 H459" stroke="#c9b49a" stroke-width="2.5" opacity=".75"/>
+${RM("souff","Souffleur",330,352,100,60,374,`<path d="M340 412 Q380 386 420 412Z" fill="#6b4434"/>`,15)}
+${RM("maske","Maske",34,150,116,120,174,`<rect x="46" y="200" width="44" height="34" rx="4" fill="#cfe6ee" stroke="#e6c36a" stroke-width="3"/><circle cx="118" cy="228" r="12" fill="#a3263c"/>`)}
+${RM("foyer","Foyer",34,360,280,140,384,`<rect x="60" y="450" width="120" height="30" fill="#6b4434"/><rect x="80" y="430" width="6" height="20" fill="#4c8a6a"/><rect x="96" y="434" width="6" height="16" fill="#e6c36a"/><circle cx="250" cy="455" r="22" fill="#a3263c" opacity=".7"/>`)}
+${RM("tuer","Bühnentür",448,420,160,80,444,`<rect x="560" y="440" width="30" height="56" fill="#5b3a2e"/><rect x="470" y="462" width="60" height="26" fill="#6b4434"/>`,16)}
+${Array.from({length:12},(_,i)=>`<circle class="tw" cx="${40+i*50}" cy="20" r="2.5" fill="#f6e3a8" style="animation-delay:-${i*.4}s"/>`).join("")}
+</svg>`;
+
+const MAP_TRAIN=`<svg viewBox="0 0 640 540" role="group" aria-label="Querschnitt des Nachtzugs, Räume anklickbar">
+<defs><linearGradient id="skyT" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e0a1a"/><stop offset="1" stop-color="#33203a"/></linearGradient></defs>
+<rect width="640" height="540" fill="url(#skyT)"/>
+${Array.from({length:30},(_,i)=>`<circle class="tw" cx="${(i*97)%640}" cy="${12+(i*37)%70}" r="${1+(i%2)}" fill="#fff" style="animation-delay:-${(i*.7)%3}s"/>`).join("")}
+<circle cx="560" cy="44" r="20" fill="#f3ecdf"/><circle cx="569" cy="38" r="18" fill="#1a1226"/>
+<path d="M0 470 Q120 440 260 468 T640 460 V540 H0Z" fill="#2a1a30"/>
+<rect x="14" y="92" width="612" height="178" rx="16" fill="#5a2030"/><rect x="14" y="246" width="612" height="10" fill="#e6c36a" opacity=".7"/>
+<rect x="24" y="230" width="592" height="14" fill="#3a1520"/>
+${RM("dienst","Dienst",28,104,80,122,124,`<rect x="40" y="170" width="56" height="10" fill="#6b4434"/><rect x="52" y="150" width="30" height="20" fill="#2f3a46"/>`,15)}
+${RM("a2","Abt. 2",114,104,84,122,124,`<rect x="122" y="190" width="68" height="18" fill="#b98a8a"/><rect x="122" y="160" width="68" height="10" fill="#6b4434"/>`,15)}
+${RM("a3","Abt. 3",204,104,84,122,124,`<rect x="212" y="190" width="68" height="18" fill="#b98a8a"/><rect x="214" y="182" width="18" height="10" fill="#fff"/><rect x="276" y="140" width="6" height="40" fill="#9a9a9a"/>`,15)}
+${RM("a4","Abt. 4",294,104,84,122,124,`<rect x="302" y="190" width="68" height="18" fill="#b98a8a"/><rect x="296" y="140" width="6" height="40" fill="#9a9a9a"/>`,15)}
+<rect x="384" y="104" width="84" height="122" rx="3" fill="#6e5a55"/><text x="426" y="170" font-size="14" text-anchor="middle" fill="#d9cbc4" font-family="Inter">Abt. 5 leer</text>
+${RM("a6","Abt. 6",474,104,84,122,124,`<rect x="482" y="190" width="68" height="18" fill="#b98a8a"/><rect x="520" y="150" width="26" height="22" fill="#8a8a8a"/>`,15)}
+${RM("wc","WC",564,104,52,122,124,`<rect x="574" y="176" width="32" height="30" rx="6" fill="#cfe6ee"/>`,15)}
+<circle cx="90" cy="282" r="16" fill="#1d1d24"/><circle cx="140" cy="282" r="16" fill="#1d1d24"/><circle cx="500" cy="282" r="16" fill="#1d1d24"/><circle cx="550" cy="282" r="16" fill="#1d1d24"/>
+<rect x="300" y="270" width="40" height="40" fill="#3a1520"/>
+<rect x="14" y="300" width="612" height="150" rx="16" fill="#5a2030"/><rect x="14" y="426" width="612" height="10" fill="#e6c36a" opacity=".7"/>
+${RM("speise","Speisewagen",28,312,584,108,338,`<g fill="#6b4434">${[80,200,320,440].map(x=>`<rect x="${x}" y="380" width="70" height="8"/><rect x="${x+30}" y="388" width="8" height="24"/>`).join("")}</g><g fill="#e6c36a">${[115,235,355,475].map(x=>`<circle cx="${x}" cy="372" r="5"/>`).join("")}</g><rect x="540" y="350" width="60" height="62" fill="#9a9a9a"/>`)}
+<circle cx="90" cy="462" r="16" fill="#1d1d24"/><circle cx="140" cy="462" r="16" fill="#1d1d24"/><circle cx="500" cy="462" r="16" fill="#1d1d24"/><circle cx="550" cy="462" r="16" fill="#1d1d24"/>
+<path d="M0 478 H640" stroke="#8a7a6a" stroke-width="4"/>
+</svg>`;
+
+/* ---------- FALL 1: Theater ---------- */
+const THEATER={
+ id:"theater",lvl:1,diff:"Leicht",dots:1,title:"Letzter Vorhang",art:["#3a1520","#a3263c","#f6e3a8"],
+ kicker:"Theater am Lindenhof, Premiere, 21:12 Uhr",
+ teaser:"In der Pause stürzt ein schwerer Sandsack aus dem Schnürboden auf Regisseur Leopold Krämer. Ein Unfall? Das Seil sagt etwas anderes.",
+ akte:`<p>Premiere im Theater am Lindenhof. In der Pause, um 21:12 Uhr, fällt ein schwerer Sandsack aus dem Schnürboden auf <b>Regisseur Leopold Krämer (58)</b>, der mitten auf der Bühne steht. Er ist sofort tot. Die Polizei ist unterwegs. Bis sie da ist, hast du das Haus für dich.</p>`,
+ start:"buehne",map:MAP_THEATER,culprit:"max",motOk:2,
+ MOT:["Er wollte sie aus der Tournee werfen","Die Lebensversicherung","Er hat ihm sein Stück gestohlen","Die Abmahnung und die drohende Kündigung"],
+ KEY:["pencil","chew","script","ladder","manus","program","fight","cut"],
+ HINTS:["Schau dir oben im Schnürboden genau an, was da herumliegt.","Wie kommt man eigentlich auf den Schnürboden, und wer sitzt direkt daneben?","Vergleich die Notizen im Textbuch vor und nach der Pause.","Wer hat das Stück eigentlich geschrieben?"],
+ C:{
+  body:{t:"Der Tote auf der Bühne",d:"Leopold liegt mitten auf der Bühne, genau auf der hellen Mittelmarkierung. Neben ihm der schwere Sandsack, der als Gegengewicht im Schnürboden hing."},
+  rope:{t:"Das Seil",d:"Das Seil am Sandsack ist nicht ausgefranst. Die Kante ist glatt, wie mit einer Klinge geschnitten."},
+  cut:{t:"Fasern im Schnürboden",d:"Direkt unter dem Haken, an dem der Sandsack hing, liegen frische Seilfasern auf dem Laufsteg."},
+  inspiz:{t:"Inspizientenpult",d:"Notizen des Inspizienten: 21:00 Pause. 21:12 lauter Schlag auf der Bühne. 21:13 Hilferuf von Vera Lind.",tl:[["21:00","Die Pause beginnt"],["21:12","Lauter Schlag auf der Bühne"],["21:13","Vera Lind ruft um Hilfe"]]},
+  insur:{t:"Brief in Leopolds Jackett",d:"Ein Schreiben der Versicherung: Lebensversicherung über 200.000 €, Begünstigte Hanna Krämer."},
+  pencil:{t:"Ein roter Stift",d:"Auf dem Laufsteg im Schnürboden liegt ein roter Stift. Am hinteren Ende sind deutliche Bissspuren."},
+  script:{t:"Das Textbuch im Souffleurkasten",d:"Im ersten Akt sind alle Anmerkungen mit Rotstift gemacht. Ab dem zweiten Akt, nach der Pause, schreibt jemand mit Bleistift weiter."},
+  manus:{t:"Ein altes Manuskript",d:"In der Tasche unter dem Hocker: ein vergilbtes Manuskript, „Die Lindenhof-Saga, von Max Ortner, 2019“. Szene für Szene das Stück von heute Abend."},
+  ladder:{t:"Die Eisenleiter",d:"Direkt hinter dem Souffleurkasten führt eine schmale Eisenleiter hinauf in den Schnürboden. An den Sprossen klebt Kreidestaub."},
+  maske:{t:"Maskenplan",d:"Notiz der Maskenbildnerin Lisa: „Vera, Perückenwechsel ab 21:00. Bei uns, bis es auf der Bühne gekracht hat.“",tl:[["21:00","Vera Lind in der Maske (bis zum Knall)"]]},
+  program:{t:"Programmheft",d:"„Die Lindenhof-Saga. Stück und Regie: Leopold Krämer.“ Ein anderer Name steht nirgends."},
+  bar:{t:"Kasse der Foyerbar",d:"Bons auf Hanna Krämer: 21:04 ein Glas Sekt, 21:11 ein Wasser. Die Bar liegt am anderen Ende des Hauses.",tl:[["21:04","Hanna Krämer kauft Sekt an der Foyerbar"],["21:11","Hanna Krämer kauft Wasser an der Foyerbar"]]},
+  door:{t:"Pförtnerbuch",d:"T. Brenner: raus 20:58, rein 21:16. Daneben: „Rauchen.“",tl:[["20:58","Tobias Brenner geht zum Rauchen raus"],["21:16","Tobias Brenner kommt zurück"]]},
+  warn:{t:"Schwarzes Brett",d:"Ein Aushang von Leopold: „Letzte Abmahnung an T. Brenner wegen eines locker hängenden Scheinwerfers.“"},
+  chew:{t:"Vera über Max",d:"„Max kaut ständig auf seinen roten Stiften herum. Er schreibt damit alles ins Textbuch.“"},
+  replace:{t:"Vera und die Tournee",d:"Leopold wollte Vera für die Tournee durch eine jüngere Schauspielerin ersetzen. Sie gibt zu, wütend gewesen zu sein."},
+  mark:{t:"Leopolds Pausenritual",d:"In jeder Pause stellte sich Leopold auf die Mittelmarkierung der Bühne und prüfte das Licht. Das wusste das ganze Haus."},
+  check:{t:"Seilprüfung",d:"Tobias hat um 19:00 alle Seile im Schnürboden geprüft. „Alles heil.“",tl:[["19:00","Tobias prüft alle Seile im Schnürboden"]]},
+  fight:{t:"Ein Streit letzte Woche",d:"Hanna hat gehört, wie Max und Leopold sich anbrüllten. Max schrie: „Es ist MEIN Stück!“"}
+ },
+ P:{
+  vera:{n:"Vera Lind",r:"34, Hauptdarstellerin, noch im Kostüm und mit halb gewechselter Perücke.",c:"#f2a7b5",f:{sk:"#f4d9c6",sh:"#dcbaa5",hair:"long",hc:"#8a2d1f",cl:"turtle",cc:"#a3263c",mouth:"red",brow:"arch",ex:["earrings"]},
+   q:[{id:"a",q:"Wo waren Sie in der Pause?",a:"In der Maske, bei Lisa. Perückenwechsel. Dann hat es gekracht, und ich bin rüber.",g:[]},{id:"b",q:"Kennen Sie den Souffleur gut?",a:"Max? Ein lieber Kerl. Kaut ständig auf seinen roten Stiften herum, damit schreibt er alles ins Textbuch.",g:["chew"]},{id:"c",q:"Wie war Ihr Verhältnis zu Leopold?",a:"Er wollte mich für die Tournee durch eine Jüngere ersetzen. Ich war wütend, ja.",g:["replace"]},{id:"d",q:"Was hat Leopold in den Pausen gemacht?",a:"Immer dasselbe: Mittelmarkierung, Kopf in den Nacken, Licht prüfen.",g:["mark"]}]},
+  tobias:{n:"Tobias Brenner",r:"27, Bühnentechniker. Schwarzer Hoodie, Arbeitshandschuhe im Gürtel.",c:"#b8c4cf",f:{sk:"#e8c0a0",sh:"#cfa585",hair:"messy",hc:"#3b2a20",cl:"hoodie",cc:"#2b2b2b",mouth:"flat",brow:"worried",ex:["stubble"]},
+   q:[{id:"a",q:"Wo waren Sie in der Pause?",a:"Draußen am Bühneneingang, eine rauchen. Steht im Pförtnerbuch.",g:[]},{id:"b",q:"Wann haben Sie die Seile zuletzt geprüft?",a:"Um sieben, vor der Vorstellung. Alles heil.",g:["check"]},{id:"c",q:"Hatten Sie Ärger mit Leopold?",a:"Er hat mir eine Abmahnung reingedrückt. Wegen eines Scheinwerfers. Aber deswegen bringt man doch keinen um."}]},
+  hanna:{n:"Hanna Krämer",r:"52, Leopolds Frau. Dunkelblaues Kostüm, sehr gefasst.",c:"#c7b8e0",f:{sk:"#f0cdb8",sh:"#d8b39d",hair:"bob",hc:"#c9b28a",cl:"blazer",cc:"#24304a",mouth:"flat",brow:"flat",ex:["earrings"]},
+   q:[{id:"a",q:"Wo waren Sie in der Pause?",a:"An der Foyerbar. Ein Glas Sekt, später ein Wasser."},{id:"b",q:"Hatte Leopold Streit mit jemandem?",a:"Letzte Woche mit Max. Die beiden haben sich im Büro angebrüllt. Max schrie: Es ist MEIN Stück!",g:["fight"]}]},
+  max:{n:"Max Ortner",r:"45, Souffleur. Strickjacke, Brille, das Hemd voller Stiftflecken.",c:"#e6cf8a",f:{sk:"#e9c4a4",sh:"#d0a888",hair:"bald",hc:"#6b5a4a",cl:"cardigan",cc:"#6b5a3a",mouth:"flat",brow:"worried",ex:["glassesRound","mustache"]},
+   q:[{id:"a",q:"Wo waren Sie in der Pause?",a:"In meinem Kasten. Ich gehe in der Pause nie raus, ich lerne die Übergänge."},{id:"b",q:"Waren Sie heute auf dem Schnürboden?",a:"Ich? Ich habe Höhenangst. Da kriegen mich keine zehn Pferde hoch."}]}
+ },
+ L:{
+  buehne:{n:"Bühne",i:"Das Bühnenbild steht noch, der Vorhang ist zu. Im Zuschauerraum ist es totenstill.",it:[{l:"Leopold ansehen",g:["body"],x:"Du gehst neben ihm in die Hocke."},{l:"Sandsack und Seil",g:["rope"],x:"Du hebst das lose Seilende an."},{l:"Inspizientenpult",g:["inspiz"],x:"Am Rand der Bühne liegt das Notizbuch des Inspizienten."},{l:"Leopolds Jackett",g:["insur"],x:"Es hängt über einem Stuhl in der Gasse. In der Innentasche steckt ein Brief."}],p:[]},
+  schnur:{n:"Schnürboden",i:"Hoch über der Bühne. Ein schmaler Laufsteg, Seile, Gegengewichte, Staub.",it:[{l:"Laufsteg absuchen",g:["pencil"],x:"Du leuchtest mit dem Handy über die Bretter."},{l:"Haken des Sandsacks",g:["cut"],x:"Hier hing der Sandsack."}],p:[]},
+  souff:{n:"Souffleurkasten",i:"Eine enge Holzkiste vorne an der Bühnenkante. Ein Hocker, eine Lampe, ein Textbuch.",it:[{l:"Das Textbuch",g:["script"],x:"Du blätterst durch das Buch."},{l:"Tasche unter dem Hocker",g:["manus"],x:"Eine abgewetzte Ledertasche."},{l:"Hinter dem Kasten",g:["ladder"],x:"Du schaust hinter die Rückwand."}],p:["max"]},
+  maske:{n:"Maske",i:"Spiegel mit Glühbirnen, Perückenköpfe, Puderdosen.",it:[{l:"Maskenplan",g:["maske"],x:"Am Spiegel klebt ein Zettel."},{l:"Spiegel mit Fotos",x:"Fotos vergangener Premieren. Auf vielen steht Leopold in der Mitte, Max am Rand, mit Stift hinterm Ohr."}],p:["vera"]},
+  foyer:{n:"Foyer",i:"Kronleuchter, halb leere Sektgläser, verunsicherte Premierengäste.",it:[{l:"Kasse der Bar",g:["bar"],x:"Die Kasse druckt die letzten Bons aus."},{l:"Programmheft",g:["program"],x:"Ein Stapel liegt auf dem Tresen."}],p:["hanna"]},
+  tuer:{n:"Bühneneingang",i:"Eine schwere Eisentür, die Pförtnerloge, kalter Zigarettenrauch.",it:[{l:"Pförtnerbuch",g:["door"],x:"Hier trägt sich jeder ein, der rein- oder rausgeht."},{l:"Schwarzes Brett",g:["warn"],x:"Dienstpläne, Probenzeiten und ein neuer Aushang."}],p:["tobias"]}
+ },
+ GREET:{vera:"(Sie hält noch die Perücke in der Hand.) Fragen Sie. Ich muss irgendwas tun, sonst drehe ich durch.",tobias:"(Verschränkt die Arme.) Ich weiß, wie das aussieht. Der Techniker. Fragen Sie.",hanna:"(Sehr ruhig.) Bitte. Ich habe nichts zu verbergen.",max:"(Nimmt die Brille ab und putzt sie.) Furchtbar. Einfach furchtbar. Was wollen Sie wissen?"},
+ EV:{
+  vera:{pencil:["Das ist doch einer von Max' Stiften. Sehen Sie die Bissspuren? So kaut nur er.",["chew"]],manus:"Max hat das geschrieben? Das … das erklärt so einiges.",insur:"Hanna erbt? Na, die wird nicht lange trauern.",maske:"Sag ich doch. Lisa kann es bezeugen.",no:"(Zuckt mit den Schultern.) Damit kann ich nichts anfangen.",acc:"Ich? Ich war in der Maske, Lisa kann das bezeugen. Wie können Sie es wagen!"},
+  tobias:{rope:["Das ist kein Verschleiß. Das hat einer mit einer Klinge gemacht. Und ich hab um sieben alle Seile geprüft.",["check"]],ladder:"Ja, das ist der einzige Weg nach oben. Direkt hinterm Souffleurkasten.",pencil:"Rotstifte? Die benutzt hier nur einer: Max.",warn:"Ja, die Abmahnung. Ich war sauer. Aber ich war draußen, fragen Sie den Pförtner.",door:"Sag ich doch. Raus um 20:58, rein um 21:16.",no:"Keine Ahnung. Ich bin Techniker, kein Detektiv.",acc:"Ich war draußen! Steht im Pförtnerbuch. Suchen Sie lieber weiter."},
+  hanna:{insur:"Ja. 200.000 €. Ich weiß, wie das aussieht. Aber ich war die ganze Pause an der Bar.",manus:["Max Ortner, 2019 … Dann hatte er recht. Letzte Woche hat er Leopold angebrüllt: Es ist MEIN Stück!",["fight"]],program:"Leopold hat seinen Namen gern groß gedruckt gesehen.",bar:"Genau. Sekt und Wasser. Ich war nicht in der Nähe der Bühne.",no:"(Kühl.) Und was soll mir das sagen?",acc:"Ich war an der Bar, am anderen Ende des Hauses. Das ist absurd."},
+  max:{pencil:"(Wird blass.) Den … den habe ich in der Kantine verloren. Irgendwer muss ihn hochgetragen haben.",script:"Der Rotstift war leer. Da habe ich eben Bleistift genommen.",manus:"Das ist alt. Leopold und ich haben damals Ideen ausgetauscht. Mehr nicht.",ladder:"Ich steige da nie hoch. Höhenangst. Fragen Sie jeden.",chew:"Ja, ich kaue auf Stiften. Das tun viele.",fight:"Ein Streit unter Künstlern. Das bedeutet nichts.",program:"(Starrt lange auf das Heft und sagt nichts.)",no:"(Putzt seine Brille.) Ich weiß nicht, was das mit mir zu tun hat."}
+ },
+ conf:has=>has("pencil")&&has("manus")&&(has("script")||has("chew")),
+ confess:"(Er nimmt die Brille ab, die Hände zittern.) Es war mein Stück. Sieben Jahre Arbeit, und im Programmheft nur sein Name. Heute haben sie ihm für meine Sätze zugejubelt. Ich bin die Leiter hoch und … ich wollte nur, dass es aufhört.",
+ deny:"(Empört.) Ich? Ich sitze in einem Holzkasten und flüstere Text! Haben Sie Beweise, oder raten Sie nur?",
+ sol:`<li><b>Das Motiv:</b> Max Ortner hat „Die Lindenhof-Saga“ 2019 geschrieben. Leopold hat das Stück als sein eigenes herausgebracht, und im Programmheft steht nur sein Name.</li>
+ <li><b>Kurz nach 21:00:</b> Max klettert über die Eisenleiter direkt hinter seinem Souffleurkasten auf den Schnürboden. Vera ist in der Maske, Tobias draußen beim Rauchen, Hanna an der Foyerbar.</li>
+ <li><b>21:12:</b> Leopold steht wie in jeder Pause auf seiner Mittelmarkierung. Max schneidet das Seil durch. Dabei fällt ihm der rote Stift aus dem Mund, auf dem er immer herumkaut.</li>
+ <li><b>Nach der Pause:</b> Weil der Stift weg ist, schreibt er im Textbuch mit Bleistift weiter. Er behauptet, Höhenangst zu haben und nie oben gewesen zu sein.</li>`,
+ herrings:"Tobias hatte eine Abmahnung, war aber laut Pförtnerbuch draußen. Hanna erbt die Versicherung, saß aber an der Foyerbar. Vera sollte ersetzt werden, war aber bis zum Knall in der Maske."
+};
+
+/* ---------- FALL 2: Berghotel ---------- */
+const HOTEL={
+ id:"grauberg",lvl:2,diff:"Mittel",dots:2,title:"Tod im Haus Grauberg",art:["#43202f","#f2f5f7","#8fd3ea"],
+ kicker:"16. Dezember, 23:52 Uhr. Passstraße gesperrt.",
+ teaser:"Ein Schneesturm schneidet das Berghotel ab. Hotelbesitzer Viktor Lenz sitzt tot in seinem Turmbüro, die Teetasse halb leer.",
+ akte:`<p>16. Dezember, Haus Grauberg, 1.900 m. Seit 19 Uhr ist die Passstraße wegen Lawinengefahr gesperrt. Um 23:38 Uhr wird Hotelbesitzer <b>Viktor Lenz (61)</b> tot in seinem Turmbüro gefunden. Im Haus sind nur noch fünf Menschen außer dir.</p>`,
+ start:"turm",map:MAP_HOTEL,culprit:"clara",motOk:1,
+ MOT:["Erbschaft: Er wollte das Testament ändern","Unterschlagung: Die Prüfung am Montag hätte alles auffliegen lassen","Rache: Die Kündigung nach 23 Jahren","Der Artikel: Die angedrohte Klage","Eifersucht: Eine alte Liebesgeschichte"],
+ KEY:["lock","safe","pc","room12log","noheater","bank","slip","heels","habit","found","pills"],
+ HINTS:["Fang am Tatort an: Türschloss, Schreibtisch und Teetablett.","Frag die Ärztin nach ihrem Befund und die Köchin, wer den Tee normalerweise hochbringt.","An der Rezeption lohnen sich der PC, der Safe und das Kartenterminal.","Wer wusste von den Tabletten, bevor du es irgendjemandem erzählt hast?"],
+ C:{
+  dinner:{t:"Streit beim Abendessen",d:"Um 21:30 hat Viktor vor allen Gästen gepoltert. Zu Felix: „Von mir kriegst du keinen Cent mehr.“ Jakob drohte er mit einer Klage gegen sein Blatt, und Marta erfuhr, dass ab Januar ein neuer Koch kommt.",tl:[["21:30","Streit beim Abendessen"]]},
+  seat:{t:"Die Sitzordnung",d:"Felix saß links, Jakob am Fenster, Dr. Sommer allein am Ecktisch. Clara stand den ganzen Abend an der Tür, in Kostüm und hohen Pumps."},
+  body:{t:"Der Tote",d:"Viktor sitzt zusammengesunken am Schreibtisch, als wäre er eingeschlafen. Keine Verletzungen, kein Kampf."},
+  tea:{t:"Das Teetablett",d:"Das Küchentablett mit Kamillentee steht auf dem Schreibtisch. Die Tasse ist halb leer, am Boden ein feiner weißer Belag. Es riecht leicht bitter."},
+  lock:{t:"Türschloss Turmbüro",d:"Protokoll: 22:02 Karte V. Lenz · 22:18 Generalkarte 1 · 23:38 Generalkarte 2.",tl:[["22:02","Turmbüro: Karte V. Lenz"],["22:18","Turmbüro: Generalkarte 1"],["23:38","Turmbüro: Generalkarte 2"]]},
+  auditor:{t:"E-Mail an den Wirtschaftsprüfer",d:"Ausgedruckt, mit Viktors Notiz am Rand: „Montag 9 Uhr, Prüfung Rücklagenkonto. 140.000 fehlen?? Mit niemandem darüber reden.“"},
+  will:{t:"Brief vom Notar",d:"Termin am 20.12. zur Änderung des Testaments. Bisher erbt Neffe Felix fast alles."},
+  pc:{t:"Rezeptions-PC",d:"Tagesabschluss gestartet 22:05, beendet 23:20. System gesperrt von 22:12 bis 22:31.",tl:[["22:05","Rezeption: Tagesabschluss gestartet"],["22:12","Rezeptions-PC gesperrt"],["22:31","Rezeptions-PC entsperrt"]]},
+  safe:{t:"Der Safe",d:"Im Safe liegt Generalkarte 1. Innen klebt ein Zettel: „Code geändert am 1.12. Nur V. L. und C. H.“"},
+  room12log:{t:"Kartenprotokoll Zimmer 12",d:"Zimmer 12 (Dr. Sommer): 18:50 Gastkarte · 20:34 Generalkarte 2 · 21:40 Gastkarte. Laut Kartenliste: Generalkarte 1 im Safe, Generalkarte 2 bei C. Hofer.",tl:[["20:34","Zimmer 12: Generalkarte 2"]]},
+  bank:{t:"Kontoauszüge in Claras Schublade",d:"Seit zwei Jahren Überweisungen vom Rücklagenkonto an „CH Consulting“. Insgesamt 140.000 €. Unterschrieben: Clara Hofer."},
+  bar:{t:"Bar-Tablet",d:"Felix Lenz hat um 22:14, 22:29 und 22:51 Bier eingetragen.",tl:[["22:14","Felix bucht an der Bar"],["22:29","Felix bucht an der Bar"],["22:51","Felix bucht an der Bar"]]},
+  article:{t:"Jakobs Artikel",d:"Entwurf „Der König von Grauberg“ über Viktors Steuertricks. Am Ende: „Braucht noch Stellungnahme von V. L., sonst kippt die Redaktion den Text.“"},
+  spa:{t:"Zugangsprotokoll Spa",d:"Zimmerkarte 12 (Dr. Sommer): rein 21:45, raus 22:47. Keine anderen Karten.",tl:[["21:45","Dr. Sommer geht ins Spa"],["22:47","Dr. Sommer verlässt das Spa"]]},
+  pills:{t:"Tablettendose",d:"Auf Dr. Sommers Nachttisch steht eine Dose eines starken Schlafmittels. Sie ist leer."},
+  heater:{t:"Heizkörper Zimmer 12",d:"Warm, Thermostat auf 4. Keine Werkzeugspuren."},
+  kmeds:{t:"Küchenapotheke",d:"Pflaster, Brandsalbe, Kopfschmerztabletten. Keine Schlafmittel."},
+  hatch:{t:"Der Tee",d:"Marta hat Viktors Kamillentee um 22:10 auf die Durchreiche zum Flur gestellt und geklingelt, wie jeden Abend.",tl:[["22:10","Tee steht auf der Durchreiche"]]},
+  habit:{t:"Wer den Tee bringt",d:"Marta: „Frau Hofer bringt ihm den Tee seit Jahren jeden Abend hoch. Das lässt sie sich nicht nehmen.“"},
+  jakobseen:{t:"Jemand auf der Turmtreppe",d:"Marta hat gegen 22:40 Jakob Weiss oben auf der Turmtreppe gesehen.",tl:[["22:40","Marta sieht Jakob auf der Turmtreppe"]]},
+  traygone:{t:"Die leere Durchreiche",d:"Felix: Um Viertel nach zehn war die Durchreiche neben der Bar schon leer.",tl:[["22:15","Durchreiche leer"]]},
+  found:{t:"Felix über den Fund",d:"„Clara hat mir aufgeschlossen. Sie hat nicht geklopft, einfach die Karte drangehalten.“"},
+  cause:{t:"Dr. Sommers Befund",d:"Wahrscheinlich eine Überdosis eines starken Schlafmittels, im Tee. Tod etwa zwischen 22:30 und 23:15. Das hat sie bisher nur dir gesagt.",tl:[["22:30","Frühester Todeszeitpunkt"],["23:15","Spätester Todeszeitpunkt"]]},
+  slip:{t:"Clara über Dr. Sommer",d:"„Frau Dr. Sommer hat doch ihre Schlaftabletten immer dabei, die ganze Dose steht auf dem Nachttisch.“"},
+  noheater:{t:"Dr. Sommer über die Heizung",d:"„Ich habe mich über gar nichts beschwert. Die Heizung funktioniert tadellos.“"},
+  knock:{t:"Jakob an der Tür",d:"Jakob hat um 22:40 zweimal ans Turmbüro geklopft und keine Antwort bekommen, obwohl unter der Tür Licht war.",tl:[["22:40","Jakob klopft am Turmbüro"]]},
+  heels:{t:"Schritte auf der Treppe",d:"Jakob hörte gegen Viertel nach zehn jemanden mit klirrendem Geschirr die Turmtreppe hochgehen. Hohe Absätze: klack, klack.",tl:[["22:15","Absätze und Geschirr auf der Turmtreppe"]]}
+ },
+ P:{
+  clara:{n:"Clara Hofer",r:"42, Hotelmanagerin seit neun Jahren. Kostüm, hohe Pumps, Schlüsselbund am Gürtel.",c:"#d98fa3",f:{sk:"#f1d3c2",sh:"#d9b4a2",hair:"bob",hc:"#1d1418",cl:"blazer",cc:"#5a1f33",mouth:"red",brow:"arch",ex:["earrings"]},
+   q:[{id:"a",q:"Wo waren Sie ab 22 Uhr?",a:"An der Rezeption, beim Tagesabschluss. Ich bin nicht einmal aufgestanden."},{id:"b",q:"Wie war Ihr Verhältnis zu Viktor?",a:"Er war schwierig, aber fair. Ich war seine rechte Hand."},{id:"c",q:"Wen verdächtigen Sie?",req:["cause"],a:"Ich will niemanden beschuldigen. Aber Frau Dr. Sommer hat doch ihre Schlaftabletten immer dabei, die ganze Dose steht auf dem Nachttisch. Und Felix brauchte Geld.",g:["slip"]},{id:"d",q:"Bringen Sie Viktor abends den Tee?",a:"Normalerweise schon. Heute nicht, wegen des Tagesabschlusses."}]},
+  marta:{n:"Marta Brandl",r:"60, Köchin seit 23 Jahren. Holzclogs, Mehl an der Schürze.",c:"#e8c27a",f:{sk:"#f0c7a8",sh:"#d9a988",hair:"bun",hc:"#b9b3ad",bc:"#8d8680",cl:"apron",cc:"#7b5a4a",mouth:"smile",brow:"arch",ex:["cheeks","glassesRound"]},
+   q:[{id:"a",q:"Was haben Sie ab 22 Uhr gemacht?",a:"Um zehn nach zehn den Kamillentee auf die Durchreiche, geklingelt, wie jeden Abend. Dann Spülmaschine.",g:["hatch"]},{id:"b",q:"Wer bringt Viktor den Tee hoch?",a:"Frau Hofer. Seit Jahren. Das lässt sie sich nicht nehmen.",g:["habit"]},{id:"c",q:"Haben Sie heute Abend jemanden gesehen?",a:"Gegen zwanzig vor elf, beim Müll. Da stand der Journalist oben auf der Turmtreppe.",g:["jakobseen"]}]},
+  felix:{n:"Felix Lenz",r:"29, Viktors Neffe und bisher Alleinerbe. Kapuzenpulli, 80.000 € Schulden.",c:"#9fd3a8",f:{sk:"#f3d6bf",sh:"#dbb79c",hair:"messy",hc:"#d8b25a",bc:"#b08a3e",cl:"hoodie",cc:"#3f6e52",mouth:"down",brow:"flat",ex:["stubble","tired"]},
+   q:[{id:"a",q:"Wo waren Sie ab 22 Uhr?",a:"An der Bar. Schauen Sie aufs Tablet."},{id:"b",q:"Haben Sie das Teetablett gesehen?",a:"Um Viertel nach zehn war die Durchreiche schon leer.",g:["traygone"]},{id:"c",q:"Wie haben Sie Viktor gefunden?",a:"Clara hat mir aufgeschlossen. Sie hat nicht mal geklopft, einfach die Karte drangehalten.",g:["found"]}]},
+  sommer:{n:"Dr. Ingrid Sommer",r:"55, Ärztin aus München, seit zwölf Jahren Stammgast. Hat den Toten untersucht.",c:"#a9b8f0",f:{sk:"#d9a988",sh:"#c08e6d",hair:"pixie",hc:"#e6e2de",bc:"#7a7470",cl:"turtle",cc:"#2f4a7a",mouth:"flat",brow:"flat",ex:["glassesSquare"]},
+   q:[{id:"a",q:"Was haben Sie am Toten festgestellt?",a:"Keine Gewalt. Ich bin ziemlich sicher: eine Überdosis eines starken Schlafmittels, im Tee. Tod etwa zwischen 22:30 und 23:15. Das habe ich bisher nur Ihnen gesagt.",g:["cause"]},{id:"b",q:"Wo waren Sie ab 22 Uhr?",a:"Im Spa, bis kurz vor elf."}]},
+  jakob:{n:"Jakob Weiss",r:"35, Journalist. Schreibt angeblich über Skitourismus.",c:"#f0a36b",f:{sk:"#b07a55",sh:"#93603f",hair:"curls",hc:"#241812",cl:"scarf",cc:"#4a5560",c2:"#e0763a",mouth:"smirk",mc:"#e9c9b5",brow:"raised",ex:["beard"]},
+   q:[{id:"a",q:"Wo waren Sie ab 22 Uhr?",a:"Auf meinem Zimmer. Gegen elf draußen eine rauchen."},{id:"b",q:"Haben Sie etwas gehört?",a:"Gegen Viertel nach zehn ist jemand mit Geschirr die Turmtreppe hoch. Hohe Absätze, klack, klack.",g:["heels"]}]}
+ },
+ L:{
+  turm:{n:"Turmbüro",i:"Der Tatort. Ganz oben im Turm, Holzvertäfelung, ein Fenster zum Gletscher.",it:[{l:"Viktor ansehen",g:["body"],x:"Viktor sitzt am Schreibtisch."},{l:"Teetablett",g:["tea"],x:"Das Tablett aus der Küche."},{l:"Türschloss auslesen",g:["lock"],x:"Das Display am Schloss zeigt die letzten Öffnungen."},{l:"Schreibtisch durchsuchen",g:["auditor"],x:"Unter der Schreibunterlage liegt ein Ausdruck."},{l:"Aktenablage",g:["will"],x:"Obenauf liegt ein Brief vom Notar."}],p:[]},
+  z12:{n:"Zimmer 12",i:"Dr. Sommers Zimmer. Ordentlich, ein Koffer, Fachzeitschriften auf dem Sessel.",it:[{l:"Nachttisch",g:["pills"],x:"Brille, ein Krimi und eine Tablettendose."},{l:"Heizkörper",g:["heater"],x:"Du legst die Hand auf den Heizkörper."}],p:["sommer"]},
+  z7:{n:"Zimmer 7",i:"Jakobs Zimmer, direkt neben der Turmtreppe. Dünne Wände.",it:[{l:"Aufgeklappter Laptop",g:["article"],x:"Auf dem Bildschirm ein Textentwurf."},{l:"Nasse Bergschuhe",x:"Schnee schmilzt auf dem Teppich. Auf dem Fensterbrett liegen frische Kippen."}],p:["jakob"]},
+  saal:{n:"Speisesaal",i:"Die Kerzen sind heruntergebrannt, die Tische noch nicht abgeräumt.",it:[{l:"Viktors Platz",g:["dinner"],x:"Ein umgekipptes Weinglas, eine zerknüllte Serviette."},{l:"Die Sitzordnung",g:["seat"],x:"Die Tischkarten stehen noch."}],p:[]},
+  kueche:{n:"Küche",i:"Warm, es riecht nach Hefeteig. Eine Durchreiche führt zum Flur, gleich neben der Bar.",it:[{l:"Die Durchreiche",x:"Eine leere Ablage mit Klingelknopf. Am Haken ein Zettel: „Tee für V. L., 22 Uhr, wie immer Kamille.“"},{l:"Küchenapotheke",g:["kmeds"],x:"Ein weißer Blechkasten an der Wand."}],p:["marta"]},
+  rez:{n:"Rezeption",i:"Holztresen, Schlüsselbrett, ein summender Rechner.",it:[{l:"Rezeptions-PC",g:["pc"],x:"Du lässt dir das Systemprotokoll zeigen."},{l:"Der Safe",g:["safe"],x:"Clara öffnet ihn widerwillig."},{l:"Kartenterminal",g:["room12log"],x:"Hier lassen sich alle Zimmerschlösser auslesen. Du rufst Zimmer 12 auf."},{l:"Abgeschlossene Schublade",g:["bank"],x:"Mit einem Brieföffner geht sie auf."}],p:["clara"]},
+  bar:{n:"Bar",i:"Holzbalken, ein Kamin, eine Bar mit Selbstbedienung.",it:[{l:"Bar-Tablet",g:["bar"],x:"Hier tragen sich Gäste selbst ein."},{l:"Blick zur Durchreiche",x:"Von der Bar sieht man die Durchreiche der Küche, keine drei Meter entfernt."}],p:["felix"]},
+  spa:{n:"Spa",i:"Im Keller dampft es noch, der Pool leuchtet blau. An einem Haken ein feuchter Bademantel mit der Nummer 12.",it:[{l:"Zugangsprotokoll",g:["spa"],x:"Am Drehkreuz werden alle Zimmerkarten gespeichert."}],p:[]}
+ },
+ GREET:{clara:"(Sie richtet ihren Blazer.) Bitte, fragen Sie. Ich möchte, dass das schnell aufgeklärt wird.",marta:"(Wischt sich die Augen an der Schürze ab.) Setzen S' sich. Was wollen S' wissen?",felix:"(Starrt in sein Bierglas.) Lassen Sie mich raten. Der verschuldete Neffe ist verdächtig.",sommer:"Fragen Sie ruhig. Ich bin Ärztin, ich bin Unangenehmes gewohnt.",jakob:"(Klappt den Laptop zu.) Ein Detektiv. Na, das wird eine Geschichte."},
+ EV:{
+  clara:{cause:["Schlafmittel? Wie schrecklich. Frau Dr. Sommer hat ja immer welche dabei, die ganze Dose steht auf ihrem Nachttisch.",["slip"]],pc:"Ich war auf der Toilette. Und dann im Lager, Druckerpapier suchen. Zwanzig Minuten, das ist doch nichts.",lock:"Generalkarte 1 liegt im Safe. Vielleicht hat Viktor ihn offen gelassen.",safe:"(Sie schaut lange auf ihre Hände.) Dazu sage ich nichts mehr.",room12log:"Die Heizung! Frau Dr. Sommer hatte sich beschwert, ich wollte nur nachsehen.",noheater:"Dann … habe ich mich wohl im Zimmer geirrt.",habit:"Heute ausnahmsweise nicht. Wegen des Tagesabschlusses.",heels:"Viele Frauen tragen Absätze.",bank:"(Sie wird kreidebleich.) Ich möchte mit einem Anwalt sprechen.",slip:"Das … das hat mir jemand erzählt. Ich weiß nicht mehr, wer.",found:"Ich wollte ihn nicht wecken, falls er schläft.",auditor:"Eine Prüfung? Davon wusste ich nichts.",no:"(Lächelt dünn.) Ich sehe nicht, was das mit mir zu tun hat."},
+  marta:{dinner:"Nach 23 Jahren, ja. Ich war wütend. Aber ich tu doch niemandem was.",kmeds:"Sehen S'? Nur Pflaster und Salbe.",tea:"Das ist mein Tablett. Aber der Belag, der ist nicht von mir!",no:"Da kann ich Ihnen nicht helfen, Herzerl.",acc:"Ich? Ich koch seit 23 Jahren für den Mann! Schämen S' Ihnen."},
+  felix:{bar:"Sag ich doch. Ich war die ganze Zeit an der Bar.",will:"Was? Er wollte das Testament ändern? Davon wusste ich nichts. Ehrlich.",dinner:"Er hat mir vor allen gesagt, dass ich keinen Cent mehr kriege. Aber er war mein Onkel, verdammt.",no:"(Reibt sich die Augen.) Keine Ahnung, Mann.",acc:"Ich war an der Bar! Schauen Sie aufs Tablet! Ich hab ihn nicht umgebracht."},
+  sommer:{pills:"Leer? Heute Nachmittag war sie fast voll! Jemand war in meinem Zimmer.",room12log:["Um 20:34? Da war ich beim Abendessen. Und beschwert habe ich mich über gar nichts, die Heizung funktioniert tadellos.",["noheater"]],heater:["Natürlich ist sie warm. Ich habe mich über nichts beschwert.",["noheater"]],spa:"Wie gesagt, im Spa.",no:"Interessant. Aber medizinisch sagt mir das nichts.",acc:"Ich war im Spa, das Protokoll zeigt es. Und ich hätte wohl kaum meine eigenen Tabletten benutzt."},
+  jakob:{jakobseen:["Okay, ja. Um zwanzig vor elf. Ich wollte ihn zur Rede stellen. Zweimal geklopft, keine Antwort. Licht unter der Tür.",["knock"]],article:"Steuertricks, Schwarzgeld. Er drohte mit Klage. Tot nützt er mir nichts, ich brauchte seine Stellungnahme.",lock:"Na also. Ich hab die Tür nicht aufgemacht, steht ja da.",no:"(Grinst.) Schöne Spur. Was soll ich dazu sagen?",acc:"Ich? Ein toter Viktor ist das Ende meiner Story. Denken Sie nach."}
+ },
+ conf:has=>has("bank")&&has("lock")&&has("safe")&&(has("slip")||has("noheater")||has("heels")),
+ confess:"(Lange Stille.) Er hätte es am Montag gemerkt. Neun Jahre habe ich dieses Haus am Leben gehalten. Ich wollte es zurückzahlen, bevor es jemand merkt. Dann kam die Mail an den Prüfer. Ich habe ihm den Tee gebracht, wie jeden Abend.",
+ deny:"Das ist lächerlich. Ich habe neun Jahre für dieses Haus gearbeitet. Beweisen Sie es.",
+ sol:`<li><b>Das Motiv:</b> Clara hat in zwei Jahren 140.000 € an ihre Scheinfirma „CH Consulting“ überwiesen. Viktor hatte für Montag einen Wirtschaftsprüfer bestellt.</li>
+ <li><b>20:34:</b> Während Dr. Sommer beim Abendessen ist, öffnet Clara mit Generalkarte 2 Zimmer 12 und nimmt die Schlaftabletten. Eine Heizungsbeschwerde gab es nie.</li>
+ <li><b>22:05–22:12:</b> Clara startet den Tagesabschluss als Alibi, sperrt den PC und nimmt das Tablett, wie jeden Abend.</li>
+ <li><b>22:15–22:18:</b> Jakob hört ihre Absätze auf der Treppe. Clara öffnet das Büro mit Generalkarte 1 aus dem Safe, dessen Code nur sie und Viktor kennen.</li>
+ <li><b>22:31:</b> Sie sitzt wieder am PC. Als Jakob um 22:40 klopft, kann Viktor schon nicht mehr antworten.</li>
+ <li><b>23:38:</b> Clara schließt für Felix auf, ohne anzuklopfen. Später bringt sie Dr. Sommers Tabletten ins Spiel, obwohl niemand ihr die Todesursache verraten hatte.</li>`,
+ herrings:"Felix ist durch das Bar-Tablet gedeckt, Dr. Sommer durch das Spa-Protokoll. Jakob hat gelogen, aber nur, weil er auf der Treppe war. Marta hatte ein Motiv, aber keine Tabletten."
+};
+
+/* ---------- FALL 3: Nachtzug ---------- */
+const TRAIN={
+ id:"nachtzug",lvl:3,diff:"Schwer",dots:3,title:"Nachtzug nach Hamburg",art:["#0e0a1a","#5a2030","#e6c36a"],
+ kicker:"Nachtzug Wien–Hamburg, Schlafwagen, 06:40 Uhr",
+ teaser:"Verlegerin Ruth Engel liegt tot in ihrem Abteil. Die Tür war angeblich mit der Kette gesichert. Ein unmögliches Verbrechen?",
+ akte:`<p>Nachtzug von Wien nach Hamburg, Abfahrt 21:30 Uhr. Um 06:40 Uhr wird die Verlegerin <b>Ruth Engel (70)</b> tot in Abteil 3 des Schlafwagens gefunden. Ihr Sekretär sagt, die Tür sei von innen mit der Kette gesichert gewesen. Der Zug hält erst in Hamburg wieder. Sechs Menschen kommen in Frage.</p>`,
+ start:"a3",map:MAP_TRAIN,culprit:"daniel",motOk:2,night:true,
+ MOT:["Erbschaft: Das Café steht vor der Pleite","Rache für den abgelehnten Roman","Die gefälschte Unterschrift wäre aufgeflogen","Eine alte Geschichte aus der Vergangenheit","Ärger über eine Beschwerde"],
+ KEY:["chaintest","found","torn","studio","folder","feather","ownpillow","trainpillow","plugs","seen","emilog","argue","duz","diary","doors"],
+ HINTS:["Probier selbst aus, wie weit sich die Tür mit vorgelegter Kette öffnen lässt.","Wer hat gesagt, die Kette sei vor gewesen? Hat jemand anders sie gesehen?","Woher stammt die Feder, und welche Kissen gibt es im Zug?","Wer sagt „Frau Engel“ zu Ruth, und wer war um 01:20 nachweislich woanders?"],
+ C:{
+  body:{t:"Die Tote",d:"Ruth Engel liegt im Bett, als schliefe sie. Ihr Kissen liegt auf dem Boden. Dr. Hartmann vermutet, dass sie damit erstickt wurde."},
+  pillow:{t:"Das Kissen",d:"Ein Daunenkissen mit gesticktem Monogramm „R. E.“. An einer Ecke ist die Naht aufgeplatzt, ein paar Federn fehlen."},
+  chaintest:{t:"Die Türkette",d:"Mit vorgelegter Kette öffnet sich die Tür von außen nur 6 cm. Da passt keine Hand durch, auch keine schmale."},
+  bolt:{t:"Die Verbindungstür",d:"Die Tür zu Abteil 4 ist auf Ruths Seite verriegelt. Auf dem Riegel liegt eine dünne Staubschicht."},
+  folder:{t:"Eine leere Mappe",d:"Eine Aktenmappe mit Ruths Handschrift: „Filmrechte – Beweise“. Sie ist leer."},
+  letterK:{t:"Brief unter der Tür",d:"Ein ungezeichneter Brief: „Du hast mir ‚Winterlicht‘ gestohlen. Das wird dir noch leidtun.“"},
+  diary:{t:"Ruths Kalender",d:"Eintrag für heute: „Nachts mit D. reden. Danach Anwalt.“"},
+  studio:{t:"Brief des Filmstudios",d:"„Vielen Dank für Ihre Unterschrift unter den Vertrag vom 3.11. Die 85.000 € sind überwiesen.“ Daneben in Ruths Schrift: „Ich habe NICHTS unterschrieben! Welches Konto?“"},
+  konstmot:{t:"Konstantins Manuskript",d:"„Winterlicht“, Roman von Konstantin Wolf. Ein Stempel: „Abgelehnt, Verlag Engel, 2022.“"},
+  debt:{t:"Mahnungen",d:"In Sophies Tasche: Mahnungen für ihr Café in Wien, insgesamt 30.000 €."},
+  feather:{t:"Graue Strickjacke",d:"In Abteil 6 hängt eine graue Strickjacke. Am Ärmel klebt eine kleine weiße Daunenfeder."},
+  plugs:{t:"Ohrstöpsel",d:"Auf Daniels Nachttisch liegt eine Packung Ohrstöpsel. Sie ist noch eingeschweißt."},
+  torn:{t:"Fetzen im Waschraum",d:"Im Mülleimer des Waschraums neben Abteil 6: ein zerrissener Vertrag mit dem Filmstudio. Unterschrift „R. Engel“, die Linie wirkt nachgezogen."},
+  speise:{t:"Kasse Speisewagen",d:"Letzter Bon 00:55: Dr. Hartmann, Kamillentee. Speisewagen geschlossen 01:00.",tl:[["00:55","Letzter Bon im Speisewagen (Dr. Hartmann)"],["01:00","Speisewagen schließt"]]},
+  tea:{t:"Bestellbuch",d:"„23:00 Tee an Abteil 3 gebracht. M. N.“",tl:[["23:00","Mia bringt Ruth Tee"]]},
+  emilog:{t:"Dienst-Tablet",d:"Schaffner E. Brandt: 01:05–01:35 Wagen 2, Abteil 22, Klimaanlage defekt. Vom Gast unterschrieben.",tl:[["01:05","Schaffner in Wagen 2 (bis 01:35)"]]},
+  trainpillow:{t:"Kissenlager",d:"Alle Kissen des Zugs sind aus Kunstfaser und einzeln in Plastik eingeschweißt."},
+  ownpillow:{t:"Sophie über das Kissen",d:"„Tante Ruth reiste seit dreißig Jahren nur mit ihrem eigenen Daunenkissen.“"},
+  duz:{t:"Sophie über Konstantin",d:"„Konstantin und Tante Ruth kannten sich seit dem Studium. Die haben sich immer geduzt, auch nach dem Streit.“"},
+  found:{t:"Der Schaffner über den Fund",d:"„Herr Roth stand direkt vor mir und hat die Tür aufgedrückt. Er rief ‚Die Kette ist vor!‘ und griff hinein. Die Kette selbst hab ich nicht gesehen.“",tl:[["06:40","Ruth wird gefunden"]]},
+  doors:{t:"Die Schlafwagentüren",d:"Laut Schaffner fallen die Türen von allein ins Schloss. Von innen kommt man immer raus, von außen nur mit Schlüssel rein."},
+  tod:{t:"Dr. Hartmanns Befund",d:"Wahrscheinlich mit einem Kissen erstickt. Tod zwischen 01:00 und 03:00.",tl:[["01:00","Frühester Todeszeitpunkt"],["03:00","Spätester Todeszeitpunkt"]]},
+  dinner:{t:"Ruth beim Abendessen",d:"Dr. Hartmann: Ruth sagte um 22:30: „Heute Nacht lese ich noch jemandem die Leviten, der mich bestohlen hat.“",tl:[["22:30","Ruth beim Abendessen mit Dr. Hartmann"]]},
+  visit:{t:"Mia über den Tee",d:"„Frau Engel war gereizt. Sie sagte, sie erwarte später noch Besuch.“"},
+  seen:{t:"Mia im Gang",d:"Um 01:10 stand jemand in einer grauen Jacke vor Abteil 3 und klopfte. Mia sah nur den Rücken und dachte, es sei der Schaffner.",tl:[["01:10","Jemand in grauer Jacke klopft an Abteil 3"]]},
+  konstdoor:{t:"Konstantins Brief",d:"Konstantin hat um 00:30 den Brief unter Ruths Tür geschoben. Da brannte noch Licht.",tl:[["00:30","Konstantin schiebt den Brief unter die Tür"]]},
+  argue:{t:"Streit durch die Wand",d:"Konstantin hörte um 01:20 durch die Wand eine Männerstimme: „Sie verstehen das falsch, Frau Engel.“ Ruth sagte etwas von „Anwalt“. Dann war es still.",tl:[["01:20","Streit in Abteil 3, eine Männerstimme"]]}
+ },
+ P:{
+  sophie:{n:"Sophie Engel",r:"30, Ruths Nichte und Erbin. Betreibt ein kleines Café in Wien.",c:"#f0b8a0",f:{sk:"#f2d0bb",sh:"#dab39d",hair:"long",hc:"#4a2e22",cl:"cardigan",cc:"#c76b4a",mouth:"down",brow:"worried",ex:["tired"]},
+   q:[{id:"a",q:"Wo waren Sie heute Nacht?",a:"In Abteil 4. Ich bin um halb zwölf schlafen gegangen, mit Schlafmaske."},{id:"b",q:"Was war das für ein Kissen?",a:"Tante Ruth reiste seit dreißig Jahren nur mit ihrem eigenen Daunenkissen.",g:["ownpillow"]},{id:"c",q:"Wie standen Konstantin und Ruth zueinander?",a:"Die kannten sich seit dem Studium. Die haben sich immer geduzt, auch nach dem Streit.",g:["duz"]}]},
+  konstantin:{n:"Konstantin Wolf",r:"48, Schriftsteller. Schwarzer Rollkragen, Rotweinfleck am Ärmel.",c:"#a8b8d8",f:{sk:"#e6bfa0",sh:"#cba383",hair:"slick",hc:"#5a5a5a",cl:"turtle",cc:"#1d1d24",mouth:"down",brow:"raised",ex:["stubble","glassesSquare"]},
+   q:[{id:"a",q:"Wo waren Sie heute Nacht?",a:"In Abteil 2. Ich habe ab Mitternacht geschlafen wie ein Stein."}]},
+  daniel:{n:"Daniel Roth",r:"38, Ruths Privatsekretär seit vier Jahren. Graue Strickjacke, korrekt bis in die Fingerspitzen.",c:"#b9d8c4",f:{sk:"#f0cdb0",sh:"#d6b192",hair:"slick",hc:"#2d2118",cl:"cardigan",cc:"#8a8a8a",mouth:"flat",brow:"flat",ex:[]},
+   q:[{id:"a",q:"Wo waren Sie heute Nacht?",a:"In Abteil 6. Ich habe ab halb zwölf mit Ohrstöpseln geschlafen."},{id:"b",q:"War die Kette wirklich vor?",a:"Ganz sicher. Ich habe schmale Hände, ich konnte durchgreifen."}]},
+  dorothea:{n:"Dr. Dorothea Hartmann",r:"62, Ärztin im Ruhestand. Hat die Tote untersucht.",c:"#e0c4a8",f:{sk:"#c9906a",sh:"#ad7655",hair:"bun",hc:"#e8e4de",bc:"#9a948e",cl:"blazer",cc:"#3e5a4a",mouth:"flat",brow:"arch",ex:["glassesRound","earrings"]},
+   q:[{id:"a",q:"Was haben Sie festgestellt?",a:"Wahrscheinlich mit einem Kissen erstickt. Tod zwischen eins und drei Uhr.",g:["tod"]},{id:"b",q:"Worüber haben Sie beim Essen gesprochen?",a:"Sie sagte: Heute Nacht lese ich noch jemandem die Leviten, der mich bestohlen hat.",g:["dinner"]},{id:"c",q:"Wo waren Sie heute Nacht?",a:"Bis eins im Speisewagen, danach in meinem Abteil in Wagen 2."}]},
+  emil:{n:"Emil Brandt",r:"55, Schaffner seit dreißig Jahren. Graue Uniformjacke, Wiener Schmäh.",c:"#9fc2d8",f:{sk:"#f0c4a2",sh:"#d6a888",hair:"bald",hc:"#8a7a6a",cl:"uniform",cc:"#5a5f6a",c2:"#a3263c",mouth:"smile",brow:"flat",ex:["mustache","cap"]},
+   q:[{id:"a",q:"Wo waren Sie heute Nacht?",a:"Von fünf nach eins bis halb zwei in Wagen 2, Klimaanlage kaputt. Steht im Tablet."},{id:"b",q:"Wie haben Sie Ruth gefunden?",a:"Herr Roth hat die Tür aufgedrückt, rief: Die Kette ist vor! Und griff rein. Die Kette selbst hab ich nicht gesehen.",g:["found"]},{id:"c",q:"Wie funktionieren die Türen?",a:"Die fallen von allein ins Schloss. Raus kommt man immer, rein nur mit Schlüssel.",g:["doors"]}]},
+  mia:{n:"Mia Novak",r:"24, Kellnerin im Speisewagen, aus Brünn. Müde, aber redselig.",c:"#f0d27a",f:{sk:"#8d5a3c",sh:"#744830",hair:"curls",hc:"#1a120e",cl:"apron",cc:"#2b2b2b",mouth:"smile",brow:"arch",ex:["earrings"]},
+   q:[{id:"a",q:"Wie war Ruth, als Sie den Tee brachten?",a:"Gereizt. Sie sagte, sie erwarte später noch Besuch.",g:["visit"]},{id:"b",q:"Haben Sie nachts jemanden gesehen?",a:"Um zehn nach eins stand jemand in grauer Jacke vor Abteil 3 und klopfte. Ich dachte, der Schaffner.",g:["seen"]}]}
+ },
+ L:{
+  a3:{n:"Abteil 3",i:"Ruths Abteil. Ein Koffer aus Leder, ein Teeglas, die Nachttischlampe brennt noch.",it:[{l:"Ruth ansehen",g:["body"],x:"Dr. Hartmann hat ihr die Decke bis zum Kinn gezogen."},{l:"Das Kissen",g:["pillow"],x:"Du hebst das Kissen vom Boden auf."},{l:"Türkette testen",g:["chaintest"],x:"Du legst die Kette vor, gehst raus und ziehst die Tür auf."},{l:"Verbindungstür",g:["bolt"],x:"Eine schmale Tür zu Abteil 4."},{l:"Aktenmappe",g:["folder"],x:"Auf dem Klapptisch liegt eine Mappe."},{l:"Brief am Boden",g:["letterK"],x:"Ein Umschlag ohne Absender, direkt hinter der Tür."},{l:"Ruths Kalender",g:["diary"],x:"Ein kleiner Lederkalender in der Handtasche."},{l:"Handtasche",g:["studio"],x:"Darin ein geöffneter Brief."}],p:[]},
+  a2:{n:"Abteil 2",i:"Es riecht nach Rotwein. Papiere überall.",it:[{l:"Papierstapel",g:["konstmot"],x:"Ein dickes Manuskript, eselsohrig."},{l:"Weinflaschen",x:"Zwei leere Flaschen Zweigelt. Die Wand zu Abteil 3 ist dünn, man hört den Zug durch sie hindurch."}],p:["konstantin"]},
+  a4:{n:"Abteil 4",i:"Sophies Abteil. Eine Schlafmaske auf dem Kopfkissen, verweinte Taschentücher.",it:[{l:"Sophies Tasche",g:["debt"],x:"Obenauf ein Bündel Briefe."},{l:"Verbindungstür",x:"Auf dieser Seite gibt es keinen Riegel, nur eine Klinke. Die Tür bewegt sich keinen Millimeter."}],p:["sophie"]},
+  a6:{n:"Abteil 6",i:"Daniels Abteil. Alles akkurat gefaltet, der Laptop exakt parallel zur Tischkante.",it:[{l:"Strickjacke am Haken",g:["feather"],x:"Du nimmst die Jacke vom Haken."},{l:"Nachttisch",g:["plugs"],x:"Ein Buch, ein Wecker, eine kleine Packung."}],p:["daniel"]},
+  wc:{n:"Waschraum",i:"Ein enger Waschraum am Wagenende, direkt neben Abteil 6.",it:[{l:"Mülleimer",g:["torn"],x:"Unter Papierhandtüchern liegt etwas anderes."}],p:[]},
+  dienst:{n:"Dienstabteil",i:"Das Abteil des Schaffners: Fahrkartenstapel, Kaffeemaschine, ein Regal mit Bettzeug.",it:[{l:"Dienst-Tablet",g:["emilog"],x:"Das Tablet zeigt die Einsätze der Nacht."},{l:"Kissenlager",g:["trainpillow"],x:"Ein Regal voller Bettzeug."}],p:["emil"]},
+  speise:{n:"Speisewagen",i:"Weiße Tischdecken, kleine Lampen, draußen zieht die Morgendämmerung vorbei.",it:[{l:"Kasse",g:["speise"],x:"Die Kasse speichert jeden Bon."},{l:"Bestellbuch",g:["tea"],x:"Ein Heft neben der Kaffeemaschine."}],p:["dorothea","mia"]}
+ },
+ GREET:{sophie:"(Schnieft.) Entschuldigung. Fragen Sie, ich will, dass Sie den finden, der das getan hat.",konstantin:"(Hebt das Glas.) Ah, die Inquisition. Setzen Sie sich, es ist eh zu früh für Würde.",daniel:"(Steht auf, knöpft die Strickjacke zu.) Selbstverständlich stehe ich Ihnen zur Verfügung.",dorothea:"Fragen Sie. Ich habe in vierzig Jahren schon einiges gesehen.",emil:"Grüß Gott. So was in dreißig Dienstjahren, das gibt's ja ned. Was brauchen S'?",mia:"(Gähnt.) Entschuldigung, lange Nacht. Was möchten Sie wissen?"},
+ EV:{
+  sophie:{debt:"Ja. Das Café geht pleite. Aber ich hätte Tante Ruth doch einfach fragen können!",bolt:"Sehen Sie? Die war immer zu, von ihrer Seite.",pillow:["Das ist ihr Kissen. Sie reiste seit dreißig Jahren nur damit.",["ownpillow"]],letterK:["Das klingt nach Konstantin. Die beiden haben sich immer geduzt, seit dem Studium.",["duz"]],diary:"D.? Daniel? Oder … ich weiß nicht.",no:"(Schnieft.) Ich verstehe nicht, was das bedeutet.",acc:"Ich? Ich hab sie geliebt! Die Tür war doch von ihrer Seite zu!"},
+  konstantin:{letterK:["(Seufzt.) Ja. Den habe ich ihr um halb eins unter die Tür geschoben, da brannte noch Licht. Und später, gegen zwanzig nach eins, hörte ich durch die Wand einen Streit. Ein Mann sagte: Sie verstehen das falsch, Frau Engel. Sie sprach von einem Anwalt.",["konstdoor","argue"]],konstmot:"‚Winterlicht‘. Abgelehnt, und ein Jahr später erscheint bei ihr fast dasselbe Buch. Ja, ich war wütend.",duz:"Natürlich habe ich sie geduzt. Seit dem Studium.",no:"(Hebt das Glas.) Faszinierend. Weiter.",acc:"Ich habe ihr einen bösen Brief geschrieben. Wenn das Mord wäre, säße halb Wien im Gefängnis."},
+  daniel:{chaintest:"Ich … ich habe sehr schmale Hände. Und vielleicht war der Spalt größer.",found:"Der Schaffner stand hinter mir, er konnte es nicht sehen. Die Kette war vor.",feather:"Die Kissen hier haaren doch alle.",trainpillow:"Dann kommt die Feder eben woanders her. Aus dem Speisewagen vielleicht.",plugs:"Ich habe ein zweites Paar benutzt.",studio:"Das hat Frau Engel persönlich geregelt. Damit hatte ich nichts zu tun.",torn:"Ich habe keine Ahnung, wer das weggeworfen hat.",seen:"Graue Jacken trägt hier jeder. Der Schaffner zum Beispiel.",argue:"Ich habe geschlafen. Das war sicher Konstantin, er hat sie gehasst.",diary:"D.? Dr. Hartmann heißt Dorothea. Fragen Sie doch sie.",debt:"Sehen Sie? Sophie brauchte Geld. Und die Verbindungstür führt direkt in ihr Abteil.",no:"(Höflich.) Ich fürchte, dazu kann ich nichts beitragen."},
+  dorothea:{diary:"D.? Ich heiße Dorothea, ja. Aber ich hatte mit Frau Engel nichts zu besprechen.",speise:"Bis eins saß ich da. Der letzte Tee war meiner.",pillow:"Ein Daunenkissen. Das passt zu dem, was ich gesehen habe.",no:"Dazu kann ich als Ärztin nichts sagen.",acc:"Ich habe sie untersucht, nicht umgebracht. Und bis eins saß ich im Speisewagen."},
+  emil:{emilog:"Ganz genau. Fünf nach eins bis halb zwei, Wagen 2. Der Gast hat unterschrieben.",chaintest:"Sechs Zentimeter? Da greift keiner durch. Aber ich hab ja nur gehört, was der Herr Roth gerufen hat.",feather:"Federn? Unsere Kissen sind alle aus Kunstfaser.",seen:"Um zehn nach eins war ich in Wagen 2. Das war ned ich.",no:"Da bin i überfragt.",acc:"I bitt Sie! Ich war in Wagen 2, steht im Tablet."},
+  mia:{emilog:"Dann war das gar nicht der Schaffner? Jessas.",tea:"Ja, das war ich. Um elf.",no:"Hm, keine Ahnung, sorry.",acc:"Ich? Ich hab ihr nur Tee gebracht!"}
+ },
+ conf:has=>has("chaintest")&&has("found")&&(has("torn")||has("studio"))&&((has("feather")&&has("ownpillow"))||(has("argue")&&has("emilog"))),
+ confess:"(Er legt die Hände auf den Tisch, ganz ruhig.) Sie hätte mich ruiniert. Eine einzige Unterschrift, und sie hat es gemerkt. Um zehn nach eins hat sie mich zu sich bestellt und mit dem Anwalt gedroht. Das Kissen lag einfach da. Die Kette war nie vor.",
+ deny:"Ich habe Frau Engel vier Jahre treu gedient. Die Kette war vor, und die einzige andere Tür führt zu Sophie. Denken Sie logisch.",
+ sol:`<li><b>Das Motiv:</b> Daniel Roth hat Ruths Unterschrift unter einen Filmvertrag gefälscht und 85.000 € auf ein eigenes Konto umgeleitet. Der Brief des Filmstudios hat ihn verraten.</li>
+ <li><b>01:10:</b> Ruth bestellt ihn zu sich. Mia sieht von hinten jemanden in grauer Jacke klopfen. Der Schaffner, der auch Grau trägt, ist zu dieser Zeit nachweislich in Wagen 2.</li>
+ <li><b>01:20:</b> Konstantin hört durch die Wand: „Sie verstehen das falsch, Frau Engel.“ Konstantin selbst duzt Ruth, Sophie sagt „Tante“. Die Männerstimme kann nur Daniel gewesen sein.</li>
+ <li><b>Gegen 01:30:</b> Daniel erstickt Ruth mit ihrem eigenen Daunenkissen. Eine Feder bleibt an seiner Strickjacke hängen, und im Zug gibt es sonst nur Kunstfaserkissen. Er leert die Beweismappe und zerreißt den Vertrag im Waschraum neben seinem Abteil. Die Tür fällt von selbst ins Schloss.</li>
+ <li><b>06:40:</b> Er drängt sich beim Öffnen vor und ruft „Die Kette ist vor!“. Der Schaffner sieht sie nie. Mit vorgelegter Kette öffnet sich die Tür nur 6 cm, da greift niemand durch. Die Ohrstöpsel, mit denen er angeblich geschlafen hat, sind noch eingeschweißt.</li>`,
+ herrings:"Sophie erbt und hat Schulden, aber die Verbindungstür war auf Ruths Seite verriegelt und eingestaubt. Konstantin hat gedroht und gelogen, aber er duzte Ruth. „D.“ im Kalender passt auch auf Dr. Dorothea Hartmann, doch die saß bis 01:00 im Speisewagen."
+};
+
+const CASES=[THEATER,HOTEL,TRAIN];
+
+/* ---------- Zustand ---------- */
+const fresh=K=>({loc:K.start,found:[],asked:[],hints:0,tab:"akte",talk:null,last:null,newc:[],done:null,chats:{},nerv:{},confessed:false,started:false,seenIt:[],visited:[K.start]});
+let S={cur:null,cs:{}},K=null,st=null,C={},P={},L={};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const has=i=>st.found.includes(i);
+const ok=r=>!r||r.every(has);
+let ai=null,aiMsg="Freie Gespräche werden geladen.",busy=null,tt;
+function save(){try{localStorage.setItem("mordfaelle1",JSON.stringify(S))}catch(e){}}
+function toast(n){const t=$("toast");t.textContent=(n.length>1?"Neue Spuren: ":"Neue Spur: ")+n.map(i=>C[i].t).join(", ");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
+function give(g){const n=[];(g||[]).forEach(i=>{if(C[i]&&!has(i)){st.found.push(i);n.push(i)}});st.newc=n;if(n.length)toast(n);return n}
+const newTxt=n=>n.length?`<span class="newc">Neu im Notizbuch: ${n.map(i=>C[i].t).join(", ")}</span>`:"";
+const AV=(k,s=56)=>face(P[k],s);
+function scoreOf(Kc,s){const d=s.done;if(!d)return null;const good=d.ev.filter(e=>Kc.KEY.includes(e)).length;return Math.max(0,(d.who===Kc.culprit?50:0)+(+d.mot===Kc.motOk?20:0)+Math.min(3,good)*10-s.hints*5)}
+function unlocked(i){if(i===0)return true;const ps=S.cs[CASES[i-1].id],cs=S.cs[CASES[i].id];return !!(ps&&ps.done)||!!(cs&&cs.started)}
+
+/* ---------- Levelauswahl ---------- */
+function artSvg(Kc){const [a,b,c]=Kc.art;return `<svg class="art" viewBox="0 0 400 150" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="150" fill="${a}"/>${
+ Kc.id==="theater"?`<path d="M0 0 Q60 80 30 150 H0Z M400 0 Q340 80 370 150 H400Z" fill="${b}"/><rect x="0" y="0" width="400" height="18" fill="${b}"/><ellipse cx="200" cy="150" rx="120" ry="30" fill="${c}" opacity=".25"/><path d="M200 18 V90" stroke="${c}" stroke-width="2"/><rect x="186" y="88" width="28" height="34" rx="6" fill="#9b8a6a"/>`
+ :Kc.id==="grauberg"?`<path d="M0 110 L90 40 L160 95 L250 25 L340 90 L400 60 V150 H0Z" fill="#5d3649"/><path d="M250 25 L270 50 L252 46 L235 56Z M90 40 L108 62 L92 58 L76 66Z" fill="${b}"/><rect x="230" y="70" width="34" height="80" fill="#bfb2a6"/><polygon points="226,72 247,48 268,72" fill="#3a1f2c"/><rect x="238" y="80" width="18" height="16" fill="${c}"/><path d="M0 140 Q200 125 400 140 V150 H0Z" fill="${b}"/>`
+ :`${Array.from({length:18},(_,i)=>`<circle cx="${(i*67)%400}" cy="${8+(i*23)%60}" r="1.5" fill="#fff"/>`).join("")}<rect x="20" y="70" width="170" height="52" rx="12" fill="${b}"/><rect x="200" y="70" width="180" height="52" rx="12" fill="${b}"/>${[40,80,120,160,220,260,300,340].map(x=>`<rect x="${x-14}" y="80" width="24" height="16" rx="2" fill="${c}" opacity=".85"/>`).join("")}<circle cx="60" cy="126" r="8" fill="#1d1d24"/><circle cx="150" cy="126" r="8" fill="#1d1d24"/><circle cx="240" cy="126" r="8" fill="#1d1d24"/><circle cx="340" cy="126" r="8" fill="#1d1d24"/><path d="M0 134 H400" stroke="#8a7a6a" stroke-width="3"/>`
+}</svg>`}
+function drawLevels(){
+ $("cards").innerHTML=CASES.map((Kc,i)=>{
+  const s=S.cs[Kc.id],open=unlocked(i),sc=s?scoreOf(Kc,s):null;
+  const pp=Kc.P;
+  return `<article class="card ${open?"":"lock"}">${artSvg(Kc)}<div class="body"><div class="lv"><span>Level ${Kc.lvl} · ${Kc.diff}</span><span class="dots" aria-label="Schwierigkeit ${Kc.dots} von 3">${"●".repeat(Kc.dots)}${"○".repeat(3-Kc.dots)}</span></div>
+  <h2>${Kc.title}</h2><p>${Kc.teaser}</p>
+  <div class="faces">${Object.keys(pp).map(k=>face(pp[k],40)).join("")}</div>
+  ${sc!==null?`<p class="done">Abgeschlossen: ${sc} von 100 Punkten</p>`:s&&s.started?`<p>${s.found.length} Spuren gefunden</p>`:""}
+  ${open?`<button class="btn pri" data-open="${Kc.id}">${sc!==null?"Ansehen":s&&s.started?"Weiter ermitteln":"Fall öffnen"}</button>`:`<button class="btn" disabled>Schließ zuerst Level ${Kc.lvl-1} ab</button>`}
+  </div></article>`}).join("");
+}
+function showLevels(){S.cur=null;K=null;st=null;$("game").hidden=true;$("intro").hidden=true;$("levels").hidden=false;document.title="Mordfälle zum Selberlösen";drawLevels();save();scrollTo(0,0)}
+function openCase(id){
+ K=CASES.find(c=>c.id===id);if(!K)return showLevels();
+ S.cur=id;st=S.cs[id]||(S.cs[id]=fresh(K));
+ for(const k of Object.keys(fresh(K)))if(st[k]===undefined)st[k]=fresh(K)[k];
+ C=K.C;P=K.P;L=K.L;busy=null;
+ $("levels").hidden=true;$("game").hidden=false;document.title=K.title;
+ $("hKick").textContent=`Level ${K.lvl} · ${K.diff}`;$("hTitle").textContent=K.title;$("hSub").textContent=K.teaser;
+ $("mapBox").innerHTML=K.map;
+ all();scrollTo(0,0);
+}
+
+/* ---------- Spielansicht ---------- */
+function drawIntro(){
+ const on=!st.started;$("intro").hidden=!on;if(!on)return;
+ $("iKick").textContent=K.kicker;$("iTitle").textContent=K.title;$("iText").textContent=K.teaser;
+ $("iFaces").innerHTML=Object.keys(P).map(k=>`<li>${AV(k,72)}<span>${P[k].n}</span></li>`).join("");
+}
+function drawMap(){
+ document.querySelectorAll("#mapBox .rm").forEach(g=>{const l=g.dataset.l;g.classList.toggle("cur",l===st.loc);g.classList.toggle("seen",st.visited.includes(l))});
+ $("locs").innerHTML=Object.entries(L).map(([k,v])=>`<button data-go="${k}" aria-current="${k===st.loc}">${v.n}</button>`).join("");
+}
+function drawScene(){
+ const l=L[st.loc];
+ let h=`<h2>${l.n}</h2><p class="intro">${l.i}</p><div class="items">`+l.it.map((it,i)=>`<button class="btn ${st.seenIt.includes(st.loc+"."+i)?"done":""}" data-it="${i}">${it.l}</button>`).join("")+`</div>`;
+ h+=`<div class="read">${st.last&&st.last.loc===st.loc?st.last.html:""}</div>`;
+ if(l.p.length)h+=`<div class="people">`+l.p.map(k=>`<div class="person">${AV(k,56)}<div><b>${P[k].n}</b><small>${P[k].r}</small></div><button class="btn ${st.talk===k?"pri":""}" data-talk="${k}">${st.talk===k?"Im Gespräch":"Befragen"}</button></div>`).join("")+`</div>`;
+ if(st.talk&&l.p.includes(st.talk)){
+  const p=P[st.talk],first=p.n.replace("Dr. ","").split(" ")[0],nv=(st.nerv[st.talk]??20),ch=st.chats[st.talk]||[];
+  h+=`<div class="talk"><div class="thead">${AV(st.talk,104)}<div><h3>Gespräch mit ${p.n}</h3><small>${p.r}</small></div></div>`;
+  h+=`<div class="nerv">Nervosität <i><span style="width:${nv}%"></span></i></div>`;
+  h+=`<div class="chat" id="chat">`+(ch.length?ch.map(m=>m.r==="u"?`<div class="msg u">${esc(m.t)}</div>`:`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(m.t)}${m.n&&m.n.length?newTxt(m.n):""}</div>`).join(""):`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(K.GREET[st.talk])}</div>`)+(busy===st.talk?`<div class="msg a wait">${first} überlegt …</div>`:"")+`</div>`;
+  if(st.confessed===st.talk)h+=`<div class="conf">${first} hat gestanden. Erheb jetzt Anklage, um den Fall abzuschließen.</div>`;
+  h+=`<div class="qs">`+p.q.filter(q=>ok(q.req)).map(q=>`<button data-q="${q.id}" class="${st.asked.includes(st.talk+"."+q.id)?"asked":""}">${q.q}</button>`).join("")+`</div>`;
+  h+=`<div class="evrow"><select id="showEv" aria-label="Beweis aus dem Notizbuch"><option value="">Beweis aus dem Notizbuch wählen</option>${st.found.map(i=>`<option value="${i}">${C[i].t}</option>`).join("")}</select><button class="btn" id="evBtn">Vorlegen</button></div>`;
+  h+=`<div class="evrow"><button class="btn ghost" id="accuseBtn">${first} des Mordes beschuldigen</button></div>`;
+  h+=`</div>`;
+ }
+ $("scene").innerHTML=h;
+}
+function tlRows(){const r=[],key=t=>{const h=+t.slice(0,2);return (K.night&&h<12?h+24:h)*60+ +t.slice(3,5)};st.found.forEach(i=>(C[i].tl||[]).forEach(x=>r.push(x)));return r.sort((a,b)=>key(a[0])-key(b[0]))}
+function drawStats(){$("sClues").textContent=st.found.length;$("sAsk").textContent=Object.values(st.chats).filter(c=>c.length).length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length}
+function drawLower(){
+ document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===st.tab));
+ let h="";
+ if(st.tab==="akte"){
+  h=`<div class="file"><h2>Fallakte</h2>${K.akte}
+  <ul class="gallery">${Object.keys(P).map(k=>`<li>${AV(k,88)}<span><b>${P[k].n}</b></span></li>`).join("")}</ul>
+  <p><b>So spielst du:</b> Klick im Querschnitt auf einen Raum, untersuche Gegenstände und befrag die Leute dort. Du kannst ihnen Beweise aus deinem Notizbuch vorlegen oder sie direkt beschuldigen. Spuren landen im Notizbuch, Uhrzeiten in der Zeitleiste. Wenn du dir sicher bist, erhebst du Anklage: Täter, Motiv und deine drei stärksten Beweise.</p>
+  <p class="hint">Steckst du fest? Tipps gibt es nur auf Nachfrage, und jeder kostet 5 Punkte.</p>
+  <p><button class="btn" id="hintBtn" ${st.hints>=K.HINTS.length?"disabled":""}>${st.hints<K.HINTS.length?"Tipp anzeigen":"Keine Tipps mehr"}</button></p>
+  ${K.HINTS.slice(0,st.hints).map((t,i)=>`<p class="hint">Tipp ${i+1}: ${t}</p>`).join("")}
+  <p><button class="btn ghost" id="resetBtn">Fall neu starten</button></p></div>`;
+ }
+ if(st.tab==="notes")h=st.found.length?`<div class="notes">`+st.found.slice().reverse().map(i=>`<div class="note ${st.newc.includes(i)?"fresh":""}"><h3>${C[i].t}</h3><p>${C[i].d}</p></div>`).join("")+`</div>`:`<p class="empty">Noch leer.</p>`;
+ if(st.tab==="tl"){const rows=tlRows();h=rows.length?`<div class="tl">`+rows.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+`</div>`:`<p class="empty">Noch keine Uhrzeiten.</p>`}
+ if(st.tab==="acc"){
+  if(st.done)h=resultHtml();
+  else h=`<form class="acc" id="acc">
+   <fieldset><legend>Wer ist der Täter?</legend><div class="opts">${Object.entries(P).map(([k,p])=>`<label><input type="radio" name="who" value="${k}" id="w-${k}">${p.n}</label>`).join("")}</div></fieldset>
+   <fieldset><legend>Warum?</legend><select id="mot"><option value="">Motiv wählen</option>${K.MOT.map((m,i)=>`<option value="${i}">${m}</option>`).join("")}</select></fieldset>
+   <fieldset><legend>Deine drei stärksten Beweise</legend>${st.found.length?`<div class="opts">${st.found.map(i=>`<label><input type="checkbox" name="ev" value="${i}" id="e-${i}">${C[i].t}</label>`).join("")}</div>`:`<p class="empty">Du hast noch keine Beweise gesammelt.</p>`}</fieldset>
+   <div><button class="btn pri" type="submit">Anklage erheben</button> <span class="hint" id="accMsg"></span></div></form>`;
+ }
+ $("lower").innerHTML=h;
+}
+function resultHtml(){
+ const d=st.done,w=d.who===K.culprit,m=+d.mot===K.motOk,good=d.ev.filter(e=>K.KEY.includes(e)),score=scoreOf(K,st);
+ const rank=score>=95?"Meisterdetektiv":score>=75?"Kommissar":score>=50?"Ermittler":"Hilfssheriff";
+ const ci=CASES.indexOf(K),next=CASES[ci+1];
+ return `<div class="result"><span class="stamp ${w?"":"bad"}">${w?"Fall gelöst":"Daneben"}</span><p class="score">${score}<span style="font-size:24px"> / 100</span></p><h2>${rank}</h2>
+ ${st.confessed&&w?`<p>Und unter deinem Druck kam sogar ein Geständnis.</p>`:""}
+ <p>${w?`Richtig. ${P[K.culprit].n} war es.`:`<span class="bad">${P[d.who].n} war es nicht.</span> Der Täter ist ${P[K.culprit].n}.`}</p>
+ <p>${m?"Das Motiv stimmt.":`<span class="bad">Das Motiv stimmt nicht.</span> Richtig wäre: ${K.MOT[K.motOk]}.`}</p>
+ <p>${Math.min(3,good.length)} von 3 Beweisen sind wirklich belastend.</p>
+ <h3 style="margin-top:20px">Was wirklich geschah</h3><ol class="sol">${K.sol}</ol>
+ <p class="hint">Falsche Fährten: ${K.herrings}</p>
+ <p>${next?`<button class="btn pri" data-open="${next.id}">Weiter zu Level ${next.lvl}: ${next.title}</button> `:`<b>Du hast alle Fälle abgeschlossen.</b> `}<button class="btn" id="backBtn2">Alle Fälle</button> <button class="btn ghost" id="resetBtn">Nochmal spielen</button></p></div>`;
+}
+function all(){if(!st)return;drawIntro();drawMap();drawScene();drawStats();drawLower();save();const c=$("chat");if(c)c.scrollTop=c.scrollHeight}
+function go(l){if(!L[l])return;st.loc=l;st.talk=null;st.last=null;if(!st.visited.includes(l))st.visited.push(l);all()}
+
+/* ---------- Beweise vorlegen und beschuldigen ---------- */
+function say(k,u,t,g){const n=give(g);const ch=st.chats[k]||(st.chats[k]=[]);ch.push({r:"u",t:u},{r:"a",t,n});all()}
+function present(k,id){if(!id)return;const e=(K.EV[k]||{})[id],v=e===undefined?K.EV[k].no:e,[t,g]=Array.isArray(v)?v:[v,[]];
+ st.nerv[k]=Math.min(100,(st.nerv[k]??20)+(k===K.culprit&&e!==undefined?15:e!==undefined?5:0));say(k,`(Legt vor: ${C[id].t})`,t,g)}
+function accuse(k){const first=P[k].n.replace("Dr. ","").split(" ")[0];let t;
+ if(k===K.culprit){if(K.conf(has)){t=K.confess;st.confessed=k;st.nerv[k]=100}else{t=K.deny;st.nerv[k]=Math.min(100,(st.nerv[k]??20)+20)}}
+ else t=K.EV[k].acc;say(k,`Ich glaube, Sie waren es, ${first}.`,t,[])}
+
+/* ---------- Ereignisse ---------- */
+document.addEventListener("click",e=>{
+ const t=e.target.closest("button,.rm");if(!t)return;
+ if(t.dataset.open){if(location.hash==="#"+t.dataset.open)openCase(t.dataset.open);else location.hash=t.dataset.open;return}
+ if(t.id==="backBtn"||t.id==="backBtn2"||t.id==="iBack"){location.hash="faelle";return}
+ if(!st)return;
+ if(t.classList.contains("rm"))return go(t.dataset.l);
+ if(t.dataset.go)return go(t.dataset.go);
+ if(t.dataset.it!==undefined){const i=+t.dataset.it,it=L[st.loc].it[i];const key=st.loc+"."+i;if(!st.seenIt.includes(key))st.seenIt.push(key);const n=give(it.g);
+  st.last={loc:st.loc,html:esc(it.x)+(it.g?"\n\n"+it.g.map(x=>C[x].d).join("\n\n"):"")+newTxt(n)};all();return}
+ if(t.dataset.talk){st.talk=st.talk===t.dataset.talk?null:t.dataset.talk;all();return}
+ if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key))st.asked.push(key);
+  const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
+ if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")st.newc=[];save();return}
+ if(t.id==="hintBtn"&&st.hints<K.HINTS.length){st.hints++;all();return}
+ if(t.id==="resetBtn"){S.cs[K.id]=st=fresh(K);st.started=true;all();return}
+ if(t.id==="startBtn"){st.started=true;all();return}
+ if(t.id==="evBtn"){present(st.talk,$("showEv").value);return}
+ if(t.id==="accuseBtn"){accuse(st.talk);return}
+});
+document.addEventListener("keydown",e=>{
+ const g=e.target.closest&&e.target.closest(".rm");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(g.dataset.l);return}
+ if(e.target.id==="askIn"&&e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("askF").requestSubmit()}
+});
+document.addEventListener("change",e=>{if(e.target.name==="ev"&&document.querySelectorAll("input[name=ev]:checked").length>3){e.target.checked=false;$("accMsg").textContent="Höchstens drei Beweise."}});
+document.addEventListener("submit",e=>{e.preventDefault();
+ if(e.target.id==="askF"){const t=$("askIn").value.trim(),ev=$("showEv").value;if(!t&&!ev)return;ask(st.talk,t,ev);return}
+ const who=document.querySelector("input[name=who]:checked"),mot=$("mot").value,ev=[...document.querySelectorAll("input[name=ev]:checked")].map(x=>x.value);
+ if(!who||mot===""||!ev.length){$("accMsg").textContent="Wähle Täter, Motiv und mindestens einen Beweis.";return}
+ st.done={who:who.value,mot,ev};all();
+});
+
+
+function start(d){
+ if(d&&d.cs)S=Object.assign({cur:null,cs:{}},d);
+ else{try{const s=JSON.parse(localStorage.getItem("mordfaelle1"));if(s&&s.cs)S=s}catch(e){}
+  if(!S.cs.grauberg){try{const o=JSON.parse(localStorage.getItem("grauberg1"));if(o&&o.found&&o.found.length){S.cs.grauberg=Object.assign(fresh(HOTEL),o,{started:true,confessed:false});}}catch(e){}}}
+}
+function route(){const h=decodeURIComponent(location.hash.slice(1));
+ if(CASES.some(c=>c.id===h)){const i=CASES.findIndex(c=>c.id===h);if(unlocked(i)){if(S.cur!==h||$("game").hidden)openCase(h);return}}
+ showLevels();const el=h&&document.getElementById(h);if(el)el.scrollIntoView();}
+addEventListener("hashchange",route);
+$("heroArt").innerHTML=`<svg viewBox="0 0 520 400"><rect x="40" y="70" width="400" height="300" rx="14" fill="#c9a66b"/><path d="M40 84 Q40 70 54 70 H180 L205 50 H300 Q312 50 312 62 V70" fill="#b89058"/><rect x="70" y="100" width="330" height="250" rx="6" fill="#f4ecdc" transform="rotate(-3 235 225)"/><g transform="rotate(-3 235 225)"><text x="95" y="145" font-family="Fraunces,serif" font-size="30" fill="#2b1621">Fallakte</text><path d="M95 165 H370 M95 185 H330 M95 205 H350" stroke="#b9a88a" stroke-width="5" stroke-linecap="round"/><g transform="translate(95 225)">${face(TRAIN.P.daniel,90).replace('<svg','<svg x="0" y="0"')}</g><g transform="translate(200 230)">${face(HOTEL.P.clara,90).replace('<svg','<svg x="0" y="0"')}</g><g transform="translate(305 225)">${face(THEATER.P.max,90).replace('<svg','<svg x="0" y="0"')}</g><rect x="260" y="112" width="130" height="44" rx="6" fill="none" stroke="#c1121f" stroke-width="5" transform="rotate(8 325 134)"/><text x="325" y="144" text-anchor="middle" font-family="Fraunces,serif" font-size="22" fill="#c1121f" transform="rotate(8 325 134)">Ungelöst</text></g><circle cx="400" cy="270" r="72" fill="#8fd3ea" fill-opacity=".18" stroke="#1d1418" stroke-width="16"/><circle cx="400" cy="270" r="72" fill="none" stroke="#f6eef1" stroke-width="4" opacity=".5"/><path d="M452 322 L500 372" stroke="#1d1418" stroke-width="26" stroke-linecap="round"/></svg>`;
+try{const s0=JSON.parse(localStorage.getItem("mordfaelle1"));if(s0&&s0.cs)S=s0}catch(e){}
+route();
+}
+</script>
+</body>
+</html>
