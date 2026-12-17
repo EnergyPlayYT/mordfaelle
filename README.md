@@ -1,6 +1,6 @@
 # Mordfälle zum Selberlösen
 
-Ein Krimispiel im Browser mit drei Fällen in drei Leveln: Theater, Berghotel und Nachtzug. Die ganze Seite steckt in einer einzigen Datei, `index.html`. Sie braucht keinen Server, keinen Build und keinen API-Schlüssel.
+Ein Krimispiel im Browser mit vier Fällen in vier Leveln: Theater, Berghotel, Nachtzug und Museum. Die ganze Seite steckt in einer einzigen Datei, `index.html`. Sie braucht keinen Server, keinen Build und keinen API-Schlüssel.
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -22,6 +22,6 @@ Ein Krimispiel im Browser mit drei Fällen in drei Leveln: Theater, Berghotel un
 ## Links zu einzelnen Fällen
 
 - `#faelle`: die Startseite mit der Fallauswahl
-- `#theater`, `#grauberg`, `#nachtzug`: öffnet direkt den jeweiligen Fall, sobald er freigeschaltet ist
+- `#theater`, `#grauberg`, `#nachtzug`, `#museum`: öffnet direkt den jeweiligen Fall, sobald er freigeschaltet ist
 
 Der Spielstand wird nur im Browser der Spieler gespeichert (localStorage).
