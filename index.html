@@ -6,6 +6,11 @@
 <title>Mordfälle zum Selberlösen</title>
 <meta name="description" content="Drei Mordfälle zum Selberlösen: Untersuche Tatorte, befrage gezeichnete Verdächtige, leg ihnen Beweise vor und überführe den Täter. Kostenlos im Browser.">
 <meta property="og:title" content="Mordfälle zum Selberlösen">
+<meta property="og:image" content="https://energyplayyt.github.io/mordfaelle/vorschau.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://energyplayyt.github.io/mordfaelle/">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="Drei Krimis, drei Level: Theater, Berghotel, Nachtzug. Findest du den Täter?">
 <meta name="theme-color" content="#22111a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2322111a'/%3E%3Ccircle cx='27' cy='27' r='13' fill='none' stroke='%238fd3ea' stroke-width='6'/%3E%3Cpath d='M37 37 L52 52' stroke='%238fd3ea' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -84,8 +89,8 @@ section.panel{background:var(--pan);border-radius:16px;padding:20px}
 .nerv i span{display:block;height:100%;background:var(--red);transition:width .5s}
 .conf{background:var(--red);color:#2a0b12;padding:12px 16px;border-radius:12px;font-weight:600;margin-top:10px}
 details summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:0 max(4vw,16px);max-width:1300px;margin:0 auto}
-.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;font-weight:600;color:var(--mut)}
+.tabs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 max(4vw,16px);max-width:1300px;margin:0 auto}
+.tabs button{white-space:nowrap;flex:none;background:none;border:0;border-bottom:3px solid transparent;padding:12px 14px;min-height:44px;font-weight:600;color:var(--mut)}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ice)}
 .cnt{display:inline-block;min-width:22px;margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--pan2);font-size:13px;color:var(--ink)}
 .lower{padding:16px max(4vw,16px) 48px;max-width:1300px;margin:0 auto}
@@ -94,6 +99,28 @@ details summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44px}
 .note h3{font-size:17px;font-family:Inter,sans-serif;margin-bottom:4px}
 .note p{color:var(--mut);font-size:15px;margin:0}
 .note.fresh{outline:2px solid var(--ice)}
+.altab{overflow-x:auto;margin-top:10px}
+.altab table{border-collapse:collapse;min-width:560px;width:100%}
+.altab th,.altab td{padding:6px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
+.altab thead th{color:var(--mut);font-weight:600}
+.altab tbody th{text-align:left;white-space:nowrap}
+.altab tbody th svg{vertical-align:middle;margin-right:8px;border-radius:50%}
+.al{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font-size:20px;font-weight:700}
+.al.a1{background:#1f5e46;border-color:#3fbf8a}.al.a2{background:#6b1f2c;border-color:var(--red)}.al.a3{background:#5c4a1e;border-color:#e0b64a}
+.anote{width:100%;min-width:120px;background:var(--pan2);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:8px;font:inherit}
+.board{position:relative;height:clamp(420px,60vw,620px);margin-top:12px;border-radius:14px;overflow:hidden;touch-action:none;
+ background:radial-gradient(circle at 20% 30%,#c49a63 0 1px,transparent 2px) 0 0/14px 14px,radial-gradient(circle at 70% 60%,#9c7444 0 1px,transparent 2px) 0 0/11px 11px,#b5864f;box-shadow:inset 0 0 0 10px #6e4a2a,inset 0 0 40px #0006}
+.threads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.threads line{stroke:#c1121f;stroke-width:3;filter:drop-shadow(0 2px 1px #0007)}
+.pin{position:absolute;width:12%;min-width:112px;max-width:150px;background:#fbf6e9;color:#2b1621;border-radius:4px;padding:16px 8px 10px;font-size:12.5px;line-height:1.3;box-shadow:0 6px 12px #0006;cursor:grab;user-select:none;text-align:center;transform:rotate(-1.5deg)}
+.pin:nth-child(odd){transform:rotate(1.5deg)}
+.pin.per{background:#f1e6cf}.pin.per svg{display:block;margin:0 auto 4px;border-radius:50%}
+.pin.sel{outline:4px solid var(--ice);outline-offset:2px}
+.pin .tack{position:absolute;top:4px;left:50%;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#c1121f;box-shadow:0 2px 2px #0008}
+.pin .x{position:absolute;top:0;right:0;width:28px;height:28px;border:0;background:none;color:#7a5a66;font-size:18px;line-height:1}
+.bempty{position:absolute;inset:0;display:grid;place-items:center;color:#3b2414;font-weight:600}
+.addrow{display:flex;flex-wrap:wrap;gap:8px}
+.addrow .btn{font-size:13px;padding:8px 12px;min-height:40px}
 .tl{display:grid;gap:6px}
 .tl div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:start;background:var(--pan);padding:10px 14px;border-radius:10px}
 .tl b{font:600 18px Fraunces,serif;color:var(--ice)}
@@ -194,8 +221,9 @@ footer p{margin:4px 0}
     <p id="hSub"></p>
   </div>
   <div class="stats">
+    <div><b id="sClock">--:--</b><span id="sDue"></span></div>
     <div><b id="sClues">0</b><span>Spuren gefunden</span></div>
-    <div><b id="sAsk">0</b><span>Gespräche</span></div>
+    <div><button class="btn" id="sndBtn" aria-pressed="false">Ton: aus</button></div>
     <div><button class="btn" id="backBtn">Alle Fälle</button></div>
   </div>
 </header>
@@ -212,6 +240,8 @@ footer p{margin:4px 0}
   <button role="tab" data-t="akte" id="t-akte">Fallakte</button>
   <button role="tab" data-t="notes" id="t-notes">Notizbuch<span class="cnt" id="cN">0</span></button>
   <button role="tab" data-t="tl" id="t-tl">Zeitleiste<span class="cnt" id="cT">0</span></button>
+  <button role="tab" data-t="board" id="t-board">Pinnwand</button>
+  <button role="tab" data-t="alibi" id="t-alibi">Alibis</button>
   <button role="tab" data-t="acc" id="t-acc">Anklage erheben</button>
 </nav>
 <div class="lower" id="lower"></div>
@@ -561,9 +591,16 @@ const TRAIN={
 };
 
 const CASES=[THEATER,HOTEL,TRAIN];
+Object.assign(THEATER,{clock:["21:20","02:00","Polizei um 02:00"],over:"Die Polizei ist da.",slots:["Vor der Pause","Pause bis 21:12","21:12, der Knall","Nach dem Knall"]});
+Object.assign(HOTEL,{clock:["23:52","06:00","Polizei um 06:00"],over:"Der Pass ist frei, die Polizei steht in der Lobby.",slots:["Vor 22:00","22:00 bis 22:30","22:30 bis 23:00","23:00 bis 23:40"]});
+Object.assign(TRAIN,{clock:["06:45","12:00","Hamburg um 12:00"],over:"Der Zug rollt in Hamburg ein. Die Polizei wartet am Bahnsteig.",slots:["Vor Mitternacht","00:00 bis 01:00","01:00 bis 02:00","02:00 bis 06:00","06:40, der Fund"]});
 
 /* ---------- Zustand ---------- */
-const fresh=K=>({loc:K.start,found:[],asked:[],hints:0,tab:"akte",talk:null,last:null,newc:[],done:null,chats:{},nerv:{},confessed:false,started:false,seenIt:[],visited:[K.start]});
+const fresh=K=>({loc:K.start,found:[],asked:[],hints:0,tab:"akte",talk:null,last:null,newc:[],done:null,chats:{},nerv:{},confessed:false,started:false,seenIt:[],visited:[K.start],min:0,over:false,board:{pins:[],links:[]},alibi:{},anote:{}});
+const tm=t=>+t.slice(0,2)*60+ +t.slice(3,5);
+const fmt=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,"0")+":"+String(m%60).padStart(2,"0")};
+const budget=()=>(tm(K.clock[1])-tm(K.clock[0])+1440)%1440;
+function spend(m){if(st.over)return false;if(st.done)return true;st.min+=m;if(st.min>=budget()){st.min=budget();st.over=true;st.tab="acc";st.talk=null;snd.bell()}return true}
 let S={cur:null,cs:{}},K=null,st=null,C={},P={},L={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
@@ -572,7 +609,7 @@ const ok=r=>!r||r.every(has);
 let ai=null,aiMsg="Freie Gespräche werden geladen.",busy=null,tt;
 function save(){try{localStorage.setItem("mordfaelle1",JSON.stringify(S))}catch(e){}}
 function toast(n){const t=$("toast");t.textContent=(n.length>1?"Neue Spuren: ":"Neue Spur: ")+n.map(i=>C[i].t).join(", ");t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),3200)}
-function give(g){const n=[];(g||[]).forEach(i=>{if(C[i]&&!has(i)){st.found.push(i);n.push(i)}});st.newc=n;if(n.length)toast(n);return n}
+function give(g){const n=[];(g||[]).forEach(i=>{if(C[i]&&!has(i)){st.found.push(i);n.push(i)}});st.newc=n;if(n.length){toast(n);snd.clue()}return n}
 const newTxt=n=>n.length?`<span class="newc">Neu im Notizbuch: ${n.map(i=>C[i].t).join(", ")}</span>`:"";
 const AV=(k,s=56)=>face(P[k],s);
 function scoreOf(Kc,s){const d=s.done;if(!d)return null;const good=d.ev.filter(e=>Kc.KEY.includes(e)).length;return Math.max(0,(d.who===Kc.culprit?50:0)+(+d.mot===Kc.motOk?20:0)+Math.min(3,good)*10-s.hints*5)}
@@ -595,7 +632,7 @@ function drawLevels(){
   ${open?`<button class="btn pri" data-open="${Kc.id}">${sc!==null?"Ansehen":s&&s.started?"Weiter ermitteln":"Fall öffnen"}</button>`:`<button class="btn" disabled>Schließ zuerst Level ${Kc.lvl-1} ab</button>`}
   </div></article>`}).join("");
 }
-function showLevels(){S.cur=null;K=null;st=null;$("game").hidden=true;$("intro").hidden=true;$("levels").hidden=false;document.title="Mordfälle zum Selberlösen";drawLevels();save();scrollTo(0,0)}
+function showLevels(){snd.stop();S.cur=null;K=null;st=null;$("game").hidden=true;$("intro").hidden=true;$("levels").hidden=false;document.title="Mordfälle zum Selberlösen";drawLevels();save();scrollTo(0,0)}
 function openCase(id){
  K=CASES.find(c=>c.id===id);if(!K)return showLevels();
  S.cur=id;st=S.cs[id]||(S.cs[id]=fresh(K));
@@ -603,7 +640,7 @@ function openCase(id){
  C=K.C;P=K.P;L=K.L;busy=null;
  $("levels").hidden=true;$("game").hidden=false;document.title=K.title;
  $("hKick").textContent=`Level ${K.lvl} · ${K.diff}`;$("hTitle").textContent=K.title;$("hSub").textContent=K.teaser;
- $("mapBox").innerHTML=K.map;
+ $("mapBox").innerHTML=K.map;snd.scene();
  all();scrollTo(0,0);
 }
 
@@ -619,6 +656,7 @@ function drawMap(){
 }
 function drawScene(){
  const l=L[st.loc];
+ if(st.over&&!st.done){$("scene").innerHTML=`<h2>Die Zeit ist um</h2><p class="read">${K.over}\nDu kannst nichts mehr untersuchen und niemanden mehr befragen. Notizbuch, Zeitleiste, Pinnwand und Alibis bleiben offen.</p><button class="btn pri" data-t="acc">Jetzt Anklage erheben</button>`;return}
  let h=`<h2>${l.n}</h2><p class="intro">${l.i}</p><div class="items">`+l.it.map((it,i)=>`<button class="btn ${st.seenIt.includes(st.loc+"."+i)?"done":""}" data-it="${i}">${it.l}</button>`).join("")+`</div>`;
  h+=`<div class="read">${st.last&&st.last.loc===st.loc?st.last.html:""}</div>`;
  if(l.p.length)h+=`<div class="people">`+l.p.map(k=>`<div class="person">${AV(k,56)}<div><b>${P[k].n}</b><small>${P[k].r}</small></div><button class="btn ${st.talk===k?"pri":""}" data-talk="${k}">${st.talk===k?"Im Gespräch":"Befragen"}</button></div>`).join("")+`</div>`;
@@ -636,14 +674,16 @@ function drawScene(){
  $("scene").innerHTML=h;
 }
 function tlRows(){const r=[],key=t=>{const h=+t.slice(0,2);return (K.night&&h<12?h+24:h)*60+ +t.slice(3,5)};st.found.forEach(i=>(C[i].tl||[]).forEach(x=>r.push(x)));return r.sort((a,b)=>key(a[0])-key(b[0]))}
-function drawStats(){$("sClues").textContent=st.found.length;$("sAsk").textContent=Object.values(st.chats).filter(c=>c.length).length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length}
+function drawStats(){const left=budget()-st.min;$("sClock").textContent=fmt(tm(K.clock[0])+st.min);$("sClock").style.color=left<=30&&!st.done?"var(--red)":"";$("sDue").textContent=st.over?"Zeit abgelaufen":K.clock[2];$("sClues").textContent=st.found.length;$("cN").textContent=st.found.length;$("cT").textContent=tlRows().length}
 function drawLower(){
  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===st.tab));
  let h="";
  if(st.tab==="akte"){
   h=`<div class="file"><h2>Fallakte</h2>${K.akte}
   <ul class="gallery">${Object.keys(P).map(k=>`<li>${AV(k,88)}<span><b>${P[k].n}</b></span></li>`).join("")}</ul>
-  <p><b>So spielst du:</b> Klick im Querschnitt auf einen Raum, untersuche Gegenstände und befrag die Leute dort. Du kannst ihnen Beweise aus deinem Notizbuch vorlegen oder sie direkt beschuldigen. Spuren landen im Notizbuch, Uhrzeiten in der Zeitleiste. Wenn du dir sicher bist, erhebst du Anklage: Täter, Motiv und deine drei stärksten Beweise.</p>
+  <p><b>So spielst du:</b> Klick im Querschnitt auf einen Raum, untersuche Gegenstände und befrag die Leute dort. Du kannst ihnen Beweise aus deinem Notizbuch vorlegen oder sie direkt beschuldigen. Spuren landen im Notizbuch, Uhrzeiten in der Zeitleiste. Auf der Pinnwand und in der Alibi-Tabelle sortierst du deine Gedanken.</p>
+  <p><b>Die Uhr läuft:</b> Jede neue Untersuchung kostet 5 Minuten, jede Frage, jeder vorgelegte Beweis und jede Beschuldigung 10 Minuten. Schon Gelesenes und Gefragtes kostet nichts. Jetzt ist es ${fmt(tm(K.clock[0])+st.min)} Uhr, ${K.clock[2].replace(" um "," kommt um ").replace("Hamburg kommt um","Ankunft in Hamburg um")}. Danach kannst du nur noch Anklage erheben.</p>
+  <p>Wenn du dir sicher bist, erhebst du Anklage: Täter, Motiv und deine drei stärksten Beweise.</p>
   <p class="hint">Steckst du fest? Tipps gibt es nur auf Nachfrage, und jeder kostet 5 Punkte.</p>
   <p><button class="btn" id="hintBtn" ${st.hints>=K.HINTS.length?"disabled":""}>${st.hints<K.HINTS.length?"Tipp anzeigen":"Keine Tipps mehr"}</button></p>
   ${K.HINTS.slice(0,st.hints).map((t,i)=>`<p class="hint">Tipp ${i+1}: ${t}</p>`).join("")}
@@ -651,6 +691,20 @@ function drawLower(){
  }
  if(st.tab==="notes")h=st.found.length?`<div class="notes">`+st.found.slice().reverse().map(i=>`<div class="note ${st.newc.includes(i)?"fresh":""}"><h3>${C[i].t}</h3><p>${C[i].d}</p></div>`).join("")+`</div>`:`<p class="empty">Noch leer.</p>`;
  if(st.tab==="tl"){const rows=tlRows();h=rows.length?`<div class="tl">`+rows.map(r=>`<div><b>${r[0]}</b><span>${r[1]}</span></div>`).join("")+`</div>`:`<p class="empty">Noch keine Uhrzeiten.</p>`}
+ if(st.tab==="alibi"){
+  const marks=["","✓","✗","?"],tips=["leer","Alibi bestätigt","Alibi widerlegt","unklar"];
+  h=`<div class="file"><h2>Alibi-Tabelle</h2><p class="hint">Nur für dich: Tippe auf ein Feld, um zwischen leer, ✓ (Alibi bestätigt), ✗ (widerlegt) und ? (unklar) zu wechseln. Die Seite prüft nichts und verrät nichts.</p>
+  <div class="altab"><table><thead><tr><th></th>${K.slots.map(s=>`<th>${s}</th>`).join("")}<th>Notiz</th></tr></thead><tbody>${Object.keys(P).map(k=>`<tr><th>${AV(k,32)}<span>${P[k].n}</span></th>${K.slots.map((s,j)=>{const v=(st.alibi[k]||{})[j]||0;return `<td><button class="al a${v}" data-al="${k}|${j}" aria-label="${P[k].n}, ${s}: ${tips[v]}">${marks[v]}</button></td>`}).join("")}<td><input class="anote" data-an="${k}" value="${esc(st.anote[k]||"")}" placeholder="…" aria-label="Notiz zu ${P[k].n}"></td></tr>`).join("")}</tbody></table></div></div>`;
+ }
+ if(st.tab==="board"){
+  const b=st.board,on=new Set(b.pins.map(p=>p.id)),pos={};b.pins.forEach(p=>pos[p.id]=p);
+  const lab=id=>id.startsWith("p:")?P[id.slice(2)].n:C[id].t;
+  const card=p=>{const id=p.id,per=id.startsWith("p:");return `<div class="pin ${per?"per":""} ${pick===id?"sel":""}" data-pid="${id}" style="left:${p.x}%;top:${p.y}%"><i class="tack"></i>${per?AV(id.slice(2),44):""}<span>${lab(id)}</span><button class="x" data-pin="${id}" aria-label="${lab(id)} abnehmen">×</button></div>`};
+  h=`<div class="file"><h2>Pinnwand</h2><p class="hint">Hefte Personen und Spuren an, zieh sie herum und verbinde sie: erst eine Karte antippen, dann eine zweite, dann spannt sich ein roter Faden. Zweimal dieselbe Verbindung entfernt den Faden.</p>
+  <div class="board" id="board"><svg class="threads" id="threads" aria-hidden="true">${b.links.filter(l=>pos[l[0]]&&pos[l[1]]).map(l=>`<line x1="${pos[l[0]].x+6}%" y1="${pos[l[0]].y+4}%" x2="${pos[l[1]].x+6}%" y2="${pos[l[1]].y+4}%"/>`).join("")}</svg>${b.pins.map(card).join("")}${b.pins.length?"":`<p class="bempty">Noch leer. Hefte unten etwas an.</p>`}</div>
+  <h3 style="margin-top:16px">Anheften</h3><div class="addrow">${Object.keys(P).filter(k=>!on.has("p:"+k)).map(k=>`<button class="btn" data-add="p:${k}">${P[k].n}</button>`).join("")}${st.found.filter(i=>!on.has(i)).map(i=>`<button class="btn ghost" data-add="${i}">${C[i].t}</button>`).join("")}</div>
+  ${b.pins.length?`<p><button class="btn ghost" id="boardClear">Pinnwand leeren</button></p>`:""}</div>`;
+ }
  if(st.tab==="acc"){
   if(st.done)h=resultHtml();
   else h=`<form class="acc" id="acc">
@@ -693,17 +747,22 @@ document.addEventListener("click",e=>{
  if(!st)return;
  if(t.classList.contains("rm"))return go(t.dataset.l);
  if(t.dataset.go)return go(t.dataset.go);
- if(t.dataset.it!==undefined){const i=+t.dataset.it,it=L[st.loc].it[i];const key=st.loc+"."+i;if(!st.seenIt.includes(key))st.seenIt.push(key);const n=give(it.g);
+ if(t.dataset.it!==undefined){const i=+t.dataset.it,it=L[st.loc].it[i];const key=st.loc+"."+i;if(!st.seenIt.includes(key)){if(!spend(5))return all();st.seenIt.push(key)}if(st.over){all();return}const n=give(it.g);
   st.last={loc:st.loc,html:esc(it.x)+(it.g?"\n\n"+it.g.map(x=>C[x].d).join("\n\n"):"")+newTxt(n)};all();return}
  if(t.dataset.talk){st.talk=st.talk===t.dataset.talk?null:t.dataset.talk;all();return}
- if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key))st.asked.push(key);
+ if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key)){if(!spend(10))return all();st.asked.push(key)}if(st.over){all();return}
   const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
  if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")st.newc=[];save();return}
  if(t.id==="hintBtn"&&st.hints<K.HINTS.length){st.hints++;all();return}
  if(t.id==="resetBtn"){S.cs[K.id]=st=fresh(K);st.started=true;all();return}
  if(t.id==="startBtn"){st.started=true;all();return}
- if(t.id==="evBtn"){present(st.talk,$("showEv").value);return}
- if(t.id==="accuseBtn"){accuse(st.talk);return}
+ if(t.id==="evBtn"){if(!$("showEv").value)return;if(!spend(10)||st.over)return all();present(st.talk,$("showEv").value);return}
+ if(t.id==="accuseBtn"){if(!spend(10)||st.over)return all();accuse(st.talk);return}
+ if(t.id==="sndBtn"){snd.toggle();return}
+ if(t.dataset.al){const [k,s]=t.dataset.al.split("|"),cur=(st.alibi[k]||{})[s]||0;(st.alibi[k]||(st.alibi[k]={}))[s]=(cur+1)%4;drawLower();save();return}
+ if(t.dataset.pin){const id=t.dataset.pin,b=st.board;b.pins=b.pins.filter(p=>p.id!==id);b.links=b.links.filter(l=>l[0]!==id&&l[1]!==id);if(pick===id)pick=null;drawLower();save();return}
+ if(t.dataset.add){const id=t.dataset.add,n=st.board.pins.length;st.board.pins.push({id,x:8+(n*13)%70,y:10+((n*29)%60)});drawLower();save();return}
+ if(t.id==="boardClear"){st.board={pins:[],links:[]};pick=null;drawLower();save();return}
 });
 document.addEventListener("keydown",e=>{
  const g=e.target.closest&&e.target.closest(".rm");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();go(g.dataset.l);return}
@@ -718,6 +777,34 @@ document.addEventListener("submit",e=>{e.preventDefault();
 });
 
 
+/* ---------- Pinnwand: ziehen und verbinden ---------- */
+let pick=null,drag=null;
+document.addEventListener("pointerdown",e=>{const c=e.target.closest(".pin");if(!c||e.target.closest(".x")||!st)return;const r=$("board").getBoundingClientRect(),p=st.board.pins.find(x=>x.id===c.dataset.pid);
+ drag={p,c,r,dx:e.clientX-r.left-p.x/100*r.width,dy:e.clientY-r.top-p.y/100*r.height,sx:e.clientX,sy:e.clientY,moved:false};c.setPointerCapture(e.pointerId)});
+document.addEventListener("pointermove",e=>{if(!drag)return;if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)>5)drag.moved=true;if(!drag.moved)return;const {r,p,c}=drag;
+ p.x=Math.max(0,Math.min(88,(e.clientX-r.left-drag.dx)/r.width*100));p.y=Math.max(0,Math.min(84,(e.clientY-r.top-drag.dy)/r.height*100));c.style.left=p.x+"%";c.style.top=p.y+"%";
+ const pos={};st.board.pins.forEach(q=>pos[q.id]=q);$("threads").innerHTML=st.board.links.filter(l=>pos[l[0]]&&pos[l[1]]).map(l=>`<line x1="${pos[l[0]].x+6}%" y1="${pos[l[0]].y+4}%" x2="${pos[l[1]].x+6}%" y2="${pos[l[1]].y+4}%"/>`).join("")});
+document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();return}
+ const id=d.p.id;if(!pick){pick=id}else if(pick===id){pick=null}else{const L2=st.board.links,i=L2.findIndex(l=>(l[0]===pick&&l[1]===id)||(l[1]===pick&&l[0]===id));if(i>=0)L2.splice(i,1);else L2.push([pick,id]);pick=null;snd.pin()}
+ drawLower();save()});
+document.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.an&&st){st.anote[e.target.dataset.an]=e.target.value;save()}});
+
+/* ---------- Geräusche (selbst erzeugt, kein Download) ---------- */
+const snd=(()=>{let ctx=null,bed=null,on=false;
+ const noise=c=>{const b=c.createBuffer(1,c.sampleRate*2,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}const s=c.createBufferSource();s.buffer=b;s.loop=true;return s};
+ function stopBed(){if(bed){bed.forEach(n=>{try{n.stop()}catch(e){}});bed=null}}
+ function startBed(){stopBed();if(!on||!ctx||!K)return;const c=ctx,out=c.createGain();out.gain.value=0;out.connect(c.destination);out.gain.linearRampToValueAtTime(.5,c.currentTime+2);const n=noise(c),f=c.createBiquadFilter(),g=c.createGain();n.connect(f);f.connect(g);g.connect(out);const nodes=[n];
+  if(K.id==="grauberg"){f.type="bandpass";f.frequency.value=500;f.Q.value=.6;g.gain.value=.35;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.11;lg.gain.value=.22;lfo.connect(lg);lg.connect(g.gain);const lf2=c.createOscillator(),l2=c.createGain();lf2.frequency.value=.07;l2.gain.value=300;lf2.connect(l2);l2.connect(f.frequency);lfo.start();lf2.start();nodes.push(lfo,lf2)}
+  else if(K.id==="nachtzug"){f.type="lowpass";f.frequency.value=180;g.gain.value=.9;const tick=()=>{if(!bed||bed!==nodes)return;const t=c.currentTime;[0,.16].forEach(o=>{const s=c.createOscillator(),e=c.createGain();s.type="triangle";s.frequency.value=70;e.gain.setValueAtTime(.0001,t+o);e.gain.exponentialRampToValueAtTime(.35,t+o+.01);e.gain.exponentialRampToValueAtTime(.0001,t+o+.18);s.connect(e);e.connect(out);s.start(t+o);s.stop(t+o+.2)});nodes.tm=setTimeout(tick,1350)};setTimeout(tick,600)}
+  else{f.type="bandpass";f.frequency.value=320;f.Q.value=1.2;g.gain.value=.25;const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=.3;lg.gain.value=.1;lfo.connect(lg);lg.connect(g.gain);lfo.start();nodes.push(lfo)}
+  n.start();bed=nodes}
+ function blip(fr,len,vol,type){if(!on||!ctx)return;const t=ctx.currentTime,o=ctx.createOscillator(),e=ctx.createGain();o.type=type||"sine";o.frequency.setValueAtTime(fr,t);o.frequency.exponentialRampToValueAtTime(fr*.6,t+len);e.gain.setValueAtTime(vol,t);e.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(e);e.connect(ctx.destination);o.start(t);o.stop(t+len)}
+ function label(){const b=$("sndBtn");if(b){b.textContent=on?"Ton: an":"Ton: aus";b.setAttribute("aria-pressed",on)}}
+ return{toggle(){on=!on;try{localStorage.setItem("mordfaelle_ton",on?"1":"0")}catch(e){}if(on&&!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();if(ctx&&ctx.state==="suspended")ctx.resume();on?startBed():stopBed();label()},
+  scene(){if(!on)return;if(!ctx)ctx=new (window.AudioContext||window.webkitAudioContext)();startBed()},stop:stopBed,label,
+  clue(){blip(880,.25,.12);setTimeout(()=>blip(1320,.3,.1),90)},pin(){blip(220,.12,.2,"square")},bell(){blip(660,1.2,.2);setTimeout(()=>blip(660,1.2,.2),500)},
+  init(){try{on=localStorage.getItem("mordfaelle_ton")==="1"}catch(e){}label()}}})();
+
 function start(d){
  if(d&&d.cs)S=Object.assign({cur:null,cs:{}},d);
  else{try{const s=JSON.parse(localStorage.getItem("mordfaelle1"));if(s&&s.cs)S=s}catch(e){}
@@ -729,7 +816,7 @@ function route(){const h=decodeURIComponent(location.hash.slice(1));
 addEventListener("hashchange",route);
 $("heroArt").innerHTML=`<svg viewBox="0 0 520 400"><rect x="40" y="70" width="400" height="300" rx="14" fill="#c9a66b"/><path d="M40 84 Q40 70 54 70 H180 L205 50 H300 Q312 50 312 62 V70" fill="#b89058"/><rect x="70" y="100" width="330" height="250" rx="6" fill="#f4ecdc" transform="rotate(-3 235 225)"/><g transform="rotate(-3 235 225)"><text x="95" y="145" font-family="Fraunces,serif" font-size="30" fill="#2b1621">Fallakte</text><path d="M95 165 H370 M95 185 H330 M95 205 H350" stroke="#b9a88a" stroke-width="5" stroke-linecap="round"/><g transform="translate(95 225)">${face(TRAIN.P.daniel,90).replace('<svg','<svg x="0" y="0"')}</g><g transform="translate(200 230)">${face(HOTEL.P.clara,90).replace('<svg','<svg x="0" y="0"')}</g><g transform="translate(305 225)">${face(THEATER.P.max,90).replace('<svg','<svg x="0" y="0"')}</g><rect x="260" y="112" width="130" height="44" rx="6" fill="none" stroke="#c1121f" stroke-width="5" transform="rotate(8 325 134)"/><text x="325" y="144" text-anchor="middle" font-family="Fraunces,serif" font-size="22" fill="#c1121f" transform="rotate(8 325 134)">Ungelöst</text></g><circle cx="400" cy="270" r="72" fill="#8fd3ea" fill-opacity=".18" stroke="#1d1418" stroke-width="16"/><circle cx="400" cy="270" r="72" fill="none" stroke="#f6eef1" stroke-width="4" opacity=".5"/><path d="M452 322 L500 372" stroke="#1d1418" stroke-width="26" stroke-linecap="round"/></svg>`;
 try{const s0=JSON.parse(localStorage.getItem("mordfaelle1"));if(s0&&s0.cs)S=s0}catch(e){}
-route();
+snd.init();route();
 }
 </script>
 </body>
