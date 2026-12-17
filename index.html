@@ -99,6 +99,11 @@ details summary{cursor:pointer;color:var(--mut);padding:8px 0;min-height:44px}
 .note h3{font-size:17px;font-family:Inter,sans-serif;margin-bottom:4px}
 .note p{color:var(--mut);font-size:15px;margin:0}
 .note.fresh{outline:2px solid var(--ice)}
+.nfilter{width:100%;max-width:480px;background:var(--pan);border:1px solid var(--line);color:var(--ink);border-radius:10px;padding:11px 14px;font:inherit;margin-bottom:8px}
+.ng{margin-top:18px}.ngh{display:flex;align-items:center;gap:10px;font:600 15px/1.3 Inter,sans-serif;color:var(--ice);text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
+.ngh svg{border-radius:50%;flex:none}.ngh span{background:var(--pan2);color:var(--mut);border-radius:999px;padding:2px 9px;font-size:12px}
+.nt{display:flex;align-items:center;gap:10px;margin-bottom:6px}.nt svg{width:34px;height:34px;flex:none}.nt h3{margin:0}
+.nwho{display:flex;gap:4px;margin-top:10px}.nwho svg{border-radius:50%;display:block}
 .altab{overflow-x:auto;margin-top:10px}
 .altab table{border-collapse:collapse;min-width:560px;width:100%}
 .altab th,.altab td{padding:6px;border-bottom:1px solid var(--line);text-align:center;font-size:13px}
@@ -931,7 +936,7 @@ function drawLower(){
   ${K.HINTS.slice(0,st.hints).map((t,i)=>`<p class="hint">Tipp ${i+1}: ${t}</p>`).join("")}
   <p><button class="btn ghost" id="resetBtn">Fall neu starten</button></p></div>`;
  }
- if(st.tab==="notes")h=st.found.length?`<div class="notes">`+st.found.slice().reverse().map(i=>`<div class="note ${st.newc.includes(i)?"fresh":""}"><h3>${C[i].t}</h3><p>${C[i].d}</p></div>`).join("")+`</div>`:`<p class="empty">Noch leer.</p>`;
+ if(st.tab==="notes")h=st.found.length?`<input type="search" id="noteFilter" class="nfilter" placeholder="Notizbuch durchsuchen …" value="${esc(noteQ)}" aria-label="Notizbuch durchsuchen">`+evGroups().map(([name,ids,pk])=>`<section class="ng"><h3 class="ngh">${pk?AV(pk,34):""}${name}<span>${ids.length}</span></h3><div class="notes">${ids.map(i=>{const il=itemLabel(i),who=whoIn(C[i].t+" "+C[i].d).filter(k=>k!==pk);return `<div class="note ${st.newc.includes(i)?"fresh":""}" data-s="${esc((C[i].t+" "+C[i].d+" "+name).toLowerCase())}"><div class="nt">${il?icon(il):""}<h3>${C[i].t}</h3></div><p>${C[i].d}</p>${who.length?`<div class="nwho">${who.map(k=>`<span title="${P[k].n}">${AV(k,26)}</span>`).join("")}</div>`:""}</div>`}).join("")}</div></section>`).join("")+`<p class="empty" id="noteNone" hidden>Nichts gefunden.</p>`:`<p class="empty">Noch leer.</p>`;
  if(st.tab==="tl"){const rows=tlRows();h=rows.length?`<div class="tl">`+rows.map(r=>{const who=whoIn(r[1]);return `<div><b>${r[0]}</b><span class="tlw">${who.map(k=>`<span title="${P[k].n}">${AV(k,34)}</span>`).join("")}</span><span>${r[1]}</span></div>`}).join("")+`</div>`:`<p class="empty">Noch keine Uhrzeiten.</p>`}
  if(st.tab==="alibi"){
   const marks=["","✓","✗","?"],tips=["leer","Alibi bestätigt","Alibi widerlegt","unklar"];
@@ -955,7 +960,7 @@ function drawLower(){
    <fieldset><legend>Deine drei stärksten Beweise</legend>${st.found.length?evGroups().map(([name,ids,pk])=>`<div class="evg"><h4>${pk?AV(pk,30):""}${name}</h4><div class="opts">${ids.map(i=>`<label><input type="checkbox" name="ev" value="${i}" id="e-${i}">${C[i].t}</label>`).join("")}</div></div>`).join(""):`<p class="empty">Du hast noch keine Beweise gesammelt.</p>`}</fieldset>
    <div><button class="btn pri" type="submit">Anklage erheben</button> <span class="hint" id="accMsg"></span></div></form>`;
  }
- $("lower").innerHTML=h;
+ $("lower").innerHTML=h;if(st.tab==="notes"&&noteQ)noteFilterApply();
 }
 function resultHtml(){
  const d=st.done,w=d.who===K.culprit,m=+d.mot===K.motOk,good=d.ev.filter(e=>K.KEY.includes(e)),score=scoreOf(K,st);
@@ -979,7 +984,8 @@ function say(k,u,t,g){const n=give(g);const ch=st.chats[k]||(st.chats[k]=[]);ch.
 function whoIn(txt){const pos=w=>{const m=new RegExp("(^|[^A-Za-zÄÖÜäöüß])"+w+"s?(?=[^A-Za-zÄÖÜäöüß]|$)").exec(txt);return m?m.index:-1};
  return Object.keys(P).map(k=>{const parts=P[k].n.replace("Dr. ","").split(" "),first=parts[0],last=parts[parts.length-1];let i=pos(first);if(i<0&&!K.akte.includes(last))i=pos(last);return [k,i]}).filter(([,i])=>i>=0).sort((x,y)=>x[1]-y[1]).map(([k])=>k)}
 /* ---------- Beweise gruppiert ---------- */
-let evOpen=false,evQ="";
+let evOpen=false,evQ="",noteQ="";
+function noteFilterApply(){const f=noteQ.trim().toLowerCase();let any=false;document.querySelectorAll("#lower .ng").forEach(g=>{let a=false;g.querySelectorAll(".note").forEach(n=>{const m=!f||n.dataset.s.includes(f);n.hidden=!m;a=a||m});g.hidden=!a;any=any||a});const e=$("noteNone");if(e)e.hidden=any}
 function evGroups(){const o={},order=[];const add=(g,key,name)=>{if(!o[g])o[g]={key,name}};
  Object.entries(L).forEach(([lk,l])=>{order.push(["l:"+lk,"Gefunden: "+l.n,""]);l.it.forEach(it=>(it.g||[]).forEach(g=>add(g,"l:"+lk)))});
  Object.entries(P).forEach(([pk,p])=>{order.push(["p:"+pk,"Aussagen von "+p.n,pk]);(p.q||[]).forEach(q=>(q.g||[]).forEach(g=>add(g,"p:"+pk)));Object.values(K.EV[pk]||{}).forEach(v=>{if(Array.isArray(v))v[1].forEach(g=>add(g,"p:"+pk))})});
@@ -1011,7 +1017,7 @@ document.addEventListener("click",e=>{
  if(t.dataset.ev){if(!spend(10)||st.over)return all();evOpen=false;present(st.talk,t.dataset.ev);return}
  if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key)){if(!spend(10))return all();st.asked.push(key)}if(st.over){all();return}
   const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
- if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")st.newc=[];save();return}
+ if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")noteFilterApply();if(st.tab==="notes")st.newc=[];save();return}
  if(t.id==="hintBtn"&&st.hints<K.HINTS.length){st.hints++;all();return}
  if(t.id==="resetBtn"){const nc=!!st.noclock;S.cs[K.id]=st=fresh(K);st.started=true;st.noclock=nc;st.clockOff=nc;all();return}
  if(t.id==="startBtn"){st.started=true;st.noclock=false;all();return}
@@ -1048,7 +1054,7 @@ document.addEventListener("pointermove",e=>{if(!drag)return;if(Math.hypot(e.clie
 document.addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(d.moved){save();return}
  const id=d.p.id;if(!pick){pick=id}else if(pick===id){pick=null}else{const L2=st.board.links,i=L2.findIndex(l=>(l[0]===pick&&l[1]===id)||(l[1]===pick&&l[0]===id));if(i>=0)L2.splice(i,1);else L2.push([pick,id]);pick=null;snd.pin()}
  drawLower();save();checkAch()});
-document.addEventListener("input",e=>{if(e.target.id==="evFilter"){evQ=e.target.value;evFilterApply();return}if(e.target.dataset&&e.target.dataset.an&&st){st.anote[e.target.dataset.an]=e.target.value;save()}});
+document.addEventListener("input",e=>{if(e.target.id==="evFilter"){evQ=e.target.value;evFilterApply();return}if(e.target.id==="noteFilter"){noteQ=e.target.value;noteFilterApply();return}if(e.target.dataset&&e.target.dataset.an&&st){st.anote[e.target.dataset.an]=e.target.value;save()}});
 
 /* ---------- Geräusche (selbst erzeugt, kein Download) ---------- */
 const snd=(()=>{let ctx=null,bed=null,on=false;
