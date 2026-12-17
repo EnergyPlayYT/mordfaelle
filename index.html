@@ -212,6 +212,7 @@ nav.top .links{display:flex;gap:4px;flex-wrap:wrap}
 .steps p{color:var(--mut);margin:0}
 footer{border-top:1px solid var(--line);padding:28px max(4vw,16px) 40px;color:var(--mut);font-size:14px;text-align:center}
 footer p{margin:4px 0}
+.mood{color:var(--red);font-size:14px;margin:6px 0 0}
 .evpick{margin-top:12px}
 .evpanel{margin-top:10px;background:var(--pan2);border-radius:12px;padding:12px;max-height:420px;overflow:auto}
 .evpanel input{width:100%;background:var(--pan);border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;margin-bottom:6px}
@@ -819,6 +820,53 @@ Object.assign(HOTEL,{clock:["23:52","06:00","Polizei um 06:00"],over:"Der Pass i
 Object.assign(MUSEUM,{clock:["22:50","04:30","Kripo um 04:30"],over:"Die Kripo ist da und übernimmt den Fall.",slots:["Vor 22:15","Rede, bis 22:30","22:30 bis 22:32, dunkel","Nach dem Fund"]});
 Object.assign(TRAIN,{clock:["06:45","12:00","Hamburg um 12:00"],over:"Der Zug rollt in Hamburg ein. Die Polizei wartet am Bahnsteig.",slots:["Vor Mitternacht","00:00 bis 01:00","01:00 bis 02:00","02:00 bis 06:00","06:40, der Fund"]});
 
+/* ---------- Reihenfolge: erst lügen lassen, dann vorlegen ---------- */
+Object.assign(THEATER.C,{
+ maxcaught:{t:"Max und die Leiter",d:"Max hat behauptet, nie im Schnürboden gewesen zu sein, wegen Höhenangst. Als du ihm danach die Leiter direkt hinter seinem Kasten zeigst, gerät er ins Stottern."},
+ maxcaught2:{t:"Max und das Pförtnerbuch",d:"Max will Tobias an der Leiter gesehen haben. Mit dem Pförtnerbuch konfrontiert, will er sich plötzlich „im Gesicht geirrt“ haben."},
+ veracaught:{t:"Vera rudert zurück",d:"Vera erzählte von Hannas Parfum in der Gasse. Mit den Bons der Foyerbar konfrontiert, gibt sie zu, dass es auch irgendein Parfum gewesen sein könnte. Sie mag Hanna einfach nicht."}
+});
+THEATER.TRAPS=[
+ {p:"max",q:"b",ev:"ladder",caught:"(Stockt.) Die Leiter … ja, die ist da. Aber ich … ich benutze sie nie. Höhenangst, wie gesagt. (Er setzt die Brille auf und gleich wieder ab.)",g:["maxcaught"],pre:"Die Leiter haben Sie ja schon gesehen. Trotzdem: Da oben war ich nicht. Ich habe Höhenangst."},
+ {p:"max",q:"c",ev:"door",caught:"(Lange Pause.) Dann … dann habe ich mich wohl im Gesicht geirrt. In der Gasse ist es dunkel.",g:["maxcaught2"],pre:"Ich dachte, ich hätte Tobias gesehen. Aber wenn er laut Pförtnerbuch draußen war … dann war es wohl jemand anders. Es war dunkel."},
+ {p:"vera",q:"e",ev:"bar",caught:"(Wird rot.) Na gut. Vielleicht war es auch irgendein Parfum. Ich kann sie halt nicht leiden, okay?",g:["veracaught"],pre:"Hanna war ja an der Bar, wie ich sehe. Dann war das Parfum wohl von jemand anderem."}
+];
+Object.assign(HOTEL.C,{
+ claracaught:{t:"Claras vergessene zwanzig Minuten",d:"Clara sagte, sie sei ab 22 Uhr nicht einmal aufgestanden. Mit dem PC-Protokoll konfrontiert, fallen ihr plötzlich Toilette und Lager ein."},
+ claracaught2:{t:"Clara und das Bar-Tablet",d:"Clara will Felix um 22:10 mit dem Tablett gesehen haben. Mit seinen Einträgen am Bar-Tablet konfrontiert, sagt sie, er habe es „eben kurz abgestellt“."},
+ jakobcaught:{t:"Jakobs erste Version",d:"Jakob behauptete zuerst, nur auf seinem Zimmer gewesen zu sein. Die Turmtreppe gab er erst zu, als du ihm Martas Beobachtung vorgehalten hast."}
+});
+HOTEL.TRAPS=[
+ {p:"clara",q:"a",ev:"pc",caught:"(Kurze Pause.) Ich … war kurz auf der Toilette. Und im Lager, Druckerpapier holen. Das hatte ich vergessen.",g:["claracaught"],pre:"An der Rezeption, beim Tagesabschluss. Bis auf die Toilette und das Lager, wie Sie ja schon wissen."},
+ {p:"clara",q:"e",ev:"bar",caught:"Dann hat er das Tablett eben kurz abgestellt und ist zurück an die Bar. Ich weiß, was ich gesehen habe.",g:["claracaught2"],pre:"(Zögert.) Felix war an der Bar, das sehen Sie ja. Ich … ich bin mir nicht mehr sicher, wen ich an der Durchreiche gesehen habe."},
+ {p:"jakob",q:"a",ev:"jakobseen",caught:"(Lacht nervös.) Okay, erwischt. Ich war oben. Um zwanzig vor elf. Zweimal geklopft, keine Antwort, Licht unter der Tür.",g:["knock","jakobcaught"],pre:"Auf meinem Zimmer. Und, wie Sie schon wissen, kurz oben an der Turmtür. Gegen elf draußen eine rauchen."}
+];
+Object.assign(TRAIN.C,{
+ danielcaught:{t:"Daniels Ohrstöpsel",d:"Daniel blieb dabei, ab halb zwölf mit Ohrstöpseln geschlafen zu haben. Als du ihm die eingeschweißte Packung zeigst, fällt ihm plötzlich ein zweites Paar ein."},
+ konstcaught:{t:"Konstantins erste Version",d:"Konstantin behauptete, ab Mitternacht wie ein Stein geschlafen zu haben. Den Brief um halb eins und den Streit um 01:20 gab er erst zu, als du ihm den Brief vorgelegt hast."}
+});
+TRAIN.TRAPS=[
+ {p:"daniel",q:"a",ev:"plugs",caught:"(Ein kurzes Zucken um den Mund.) Ich … hatte noch ein zweites Paar. In der Jackentasche. Selbstverständlich.",g:["danielcaught"],pre:"In Abteil 6. Ich habe geschlafen, mit meinem zweiten Paar Ohrstöpsel."},
+ {p:"konstantin",q:"a",ev:"letterK",caught:"(Stellt das Glas ab.) Gut. Ich habe nicht geschlafen. Um halb eins habe ich ihr den Brief unter die Tür geschoben, da brannte noch Licht. Und gegen zwanzig nach eins hörte ich durch die Wand einen Streit. Ein Mann sagte: Sie verstehen das falsch, Frau Engel.",g:["konstdoor","argue","konstcaught"],pre:"In Abteil 2. Nach dem Brief, den Sie ja schon kennen, lag ich wach."}
+];
+Object.assign(MUSEUM.C,{
+ jonascaught:{t:"Jonas und die Säule",d:"Jonas wollte hinter einer Säule im Festsaal gestanden haben. Bei den Fotos sagt er plötzlich, er habe „hinter dem Fotografen“ gestanden."},
+ leacaught:{t:"Leas Lüge",d:"Lea behauptete, sich mit ihrem Vater super verstanden zu haben. Den Streit am Nachmittag gab sie erst zu, als du sie damit konfrontiert hast."},
+ kesscaught:{t:"Kesslers verschwiegene Mail",d:"Kessler sprach von Small Talk. Erst mit Pauls Mail konfrontiert, gab er zu, um ein Gespräch unter vier Augen gebeten worden zu sein."},
+ helecaught:{t:"Helenes Schweigen",d:"Helene sagte erst, sie wisse nichts über Zweifel am Lotsen. Konfrontiert gab sie zu, seit zwei Tagen davon zu wissen."}
+});
+MUSEUM.TRAPS=[
+ {p:"jonas",q:"a",ev:"photo",caught:"(Lächelt einen Moment zu lange.) Dann stand ich eben hinter dem Fotografen. Ist doch egal, wo genau.",g:["jonascaught"],pre:"Im Festsaal, ganz hinten. Auf den Fotos bin ich halt nicht drauf."},
+ {p:"jonas",q:"c",ev:"repair",caught:"Neu verschraubt? Davon … hat mir keiner was gesagt. Vorhin hat es jedenfalls gewackelt.",g:[],pre:"Ein Unfall, wenn Sie mich fragen. Egal, was in irgendeiner Rechnung steht."},
+ {p:"lea",q:"c",ev:"leafight",caught:"(Bricht ab.) Okay. Wir haben gestritten. Ich hab gelogen, weil ich wusste, wie das aussieht.",g:["leacaught"],pre:"(Leise.) Sie wissen es ja schon. Wir haben gestritten. Ich wollte mich entschuldigen."},
+ {p:"kessler",q:"b",ev:"mailK",caught:"(Räuspert sich.) Gut. Ja. Er wollte mich unter vier Augen sprechen. Ich bin nicht hingegangen. Deshalb habe ich vorhin nichts gesagt.",g:["kesscaught"],pre:"Kurz beim Sekt. Und ja, die Mail haben Sie ja gesehen. Ich bin nicht hingegangen."},
+ {p:"helene",q:"b",ev:"report",caught:"(Sie atmet tief durch.) Also gut. Paul hat es mir vorgestern gezeigt. Ich wollte es zuerst intern klären, bevor die Presse davon erfährt.",g:["helecaught"],pre:"Ja, den Bericht kennen Sie ja. Paul hat ihn mir vorgestern gezeigt."},
+ {p:"helene",q:"b",ev:"mailH",caught:"(Sie atmet tief durch.) Also gut. Ich wusste es. Ich wollte keinen Skandal, bevor wir es intern geklärt haben.",g:["helecaught"],pre:"Meine Mail haben Sie ja gelesen. Ja, ich wusste davon."}
+];
+
+const trapKey=t=>t.p+"."+t.q+"."+t.ev;
+const REFUSE=["(Verschränkt die Arme.) Nach dem, was Sie mir gerade vorgeworfen haben? Fragen Sie jemand anderen.","(Schaut demonstrativ weg.) Kein Kommentar.","Ich rede jetzt nicht mit Ihnen. Kommen Sie später wieder.","(Schweigt und starrt auf den Boden.)"];
+
 /* ---------- Zustand ---------- */
 const fresh=K=>({loc:K.start,found:[],asked:[],hints:0,tab:"akte",talk:null,last:null,newc:[],done:null,chats:{},nerv:{},confessed:false,started:false,seenIt:[],visited:[K.start],min:0,over:false,board:{pins:[],links:[]},alibi:{},anote:{}});
 const tm=t=>+t.slice(0,2)*60+ +t.slice(3,5);
@@ -910,7 +958,7 @@ function drawScene(){
  if(st.talk&&l.p.includes(st.talk)){
   const p=P[st.talk],first=p.n.replace("Dr. ","").split(" ")[0],nv=(st.nerv[st.talk]??20),ch=st.chats[st.talk]||[];
   h+=`<div class="talk"><div class="thead">${AV(st.talk,104)}<div><h3>Gespräch mit ${p.n}</h3><small>${p.r}</small></div></div>`;
-  h+=`<div class="nerv">Nervosität <i><span style="width:${nv}%"></span></i></div>`;
+  h+=`<div class="nerv">Nervosität <i><span style="width:${nv}%"></span></i></div>`;if(((st.angry||{})[st.talk]||0)>0&&st.confessed!==st.talk)h+=`<p class="mood">${first} ist verärgert und blockt neue Fragen ab. Beweise kannst du trotzdem vorlegen.</p>`;
   h+=`<div class="chat" id="chat">`+(ch.length?ch.map(m=>m.r==="u"?`<div class="msg u">${esc(m.t)}</div>`:`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(m.t)}${m.n&&m.n.length?newTxt(m.n):""}</div>`).join(""):`<div class="msg a"><b>${AV(st.talk,28)}${first}</b>${esc(K.GREET[st.talk])}</div>`)+(busy===st.talk?`<div class="msg a wait">${first} überlegt …</div>`:"")+`</div>`;
   if(st.confessed===st.talk)h+=`<div class="conf">${first} hat gestanden. Erheb jetzt Anklage, um den Fall abzuschließen.</div>`;
   h+=`<div class="qs">`+p.q.filter(q=>ok(q.req)).map(q=>`<button data-q="${q.id}" class="${st.asked.includes(st.talk+"."+q.id)?"asked":""}">${q.q}</button>`).join("")+`</div>`;
@@ -929,6 +977,7 @@ function drawLower(){
   h=`<div class="file"><h2>Fallakte</h2>${K.akte}
   <ul class="gallery">${Object.keys(P).map(k=>`<li>${AV(k,88)}<span><b>${P[k].n}</b></span></li>`).join("")}</ul>
   <p><b>So spielst du:</b> Klick im Querschnitt auf einen Raum, untersuche Gegenstände und befrag die Leute dort. Du kannst ihnen Beweise aus deinem Notizbuch vorlegen oder sie direkt beschuldigen. Spuren landen im Notizbuch, Uhrzeiten in der Zeitleiste. Auf der Pinnwand und in der Alibi-Tabelle sortierst du deine Gedanken.</p>
+  <p><b>Die Reihenfolge zählt:</b> Wer dir etwas erzählt hat und danach mit einem passenden Beweis konfrontiert wird, kommt in Erklärungsnot. Zeigst du den Beweis zu früh, passen sich manche mit ihrer Geschichte an. Und wer sich zu Unrecht beschuldigt fühlt, blockt eine Weile ab, bis du mit anderen gesprochen hast.</p>
   ${st.noclock?`<p><b>Ohne Zeitlimit:</b> Du ermittelst in Ruhe, die Uhr ist aus.</p><p><button class="btn" id="clockBtn">Zeitlimit einschalten</button></p>`:`<p><b>Die Uhr läuft:</b> Jede neue Untersuchung kostet 5 Minuten, jede Frage, jeder vorgelegte Beweis und jede Beschuldigung 10 Minuten. Schon Gelesenes und Gefragtes kostet nichts. Jetzt ist es ${fmt(tm(K.clock[0])+st.min)} Uhr, ${K.clock[2].replace(" um "," kommt um ").replace("Hamburg kommt um","Ankunft in Hamburg um")}. Danach kannst du nur noch Anklage erheben.</p><p><button class="btn" id="clockBtn">Ohne Zeitlimit weiterspielen</button></p>`}
   <p>Wenn du dir sicher bist, erhebst du Anklage: Täter, Motiv und deine drei stärksten Beweise.</p>
   <p class="hint">Steckst du fest? Tipps gibt es nur auf Nachfrage, und jeder kostet 5 Punkte.</p>
@@ -996,11 +1045,13 @@ function evPanel(k){const sh=(st.shown||{})[k]||[];
  +evGroups().map(([name,ids,pk])=>`<div class="evg"><h4>${pk?AV(pk,30):""}${name}</h4><div class="chips">${ids.map(i=>`<button class="chip ${sh.includes(i)?"shown":""}" data-ev="${i}" data-s="${esc((C[i].t+" "+C[i].d).toLowerCase())}" title="${esc(C[i].d)}">${itemLabel(i)?icon(itemLabel(i)):""}${C[i].t}${sh.includes(i)?' <span aria-label="schon vorgelegt">✓</span>':""}</button>`).join("")}</div></div>`).join("")
  +`<p class="hint">Mit ✓ markiert: Das hast du dieser Person schon gezeigt.</p></div>`}
 function evFilterApply(){const f=evQ.trim().toLowerCase();document.querySelectorAll(".evpanel .evg").forEach(g=>{let any=false;g.querySelectorAll(".chip").forEach(c=>{const m=!f||c.dataset.s.includes(f);c.hidden=!m;any=any||m});g.hidden=!any})}
-function present(k,id){if(!id)return;st.shown=st.shown||{};const sl=st.shown[k]||(st.shown[k]=[]);if(!sl.includes(id))sl.push(id);const e=(K.EV[k]||{})[id],v=e===undefined?K.EV[k].no:e,[t,g]=Array.isArray(v)?v:[v,[]];
- st.nerv[k]=Math.min(100,(st.nerv[k]??20)+(e!==undefined?10:0));say(k,`(Legt vor: ${C[id].t})`,t,g)}
+function present(k,id){if(!id)return;st.shown=st.shown||{};const sl=st.shown[k]||(st.shown[k]=[]);if(!sl.includes(id))sl.push(id);const e=(K.EV[k]||{})[id],v=e===undefined?K.EV[k].no:e;let [t,g]=Array.isArray(v)?v:[v,[]];
+ st.traps=st.traps||{};let bump=e!==undefined?10:0;
+ (K.TRAPS||[]).filter(x=>x.p===k&&x.ev===id&&!st.traps[trapKey(x)]).forEach(x=>{if(st.asked.includes(k+"."+x.q)){st.traps[trapKey(x)]="caught";t=x.caught;g=[...g,...x.g];bump=25}else st.traps[trapKey(x)]="pre"});
+ st.nerv[k]=Math.min(100,(st.nerv[k]??20)+bump);say(k,`(Legt vor: ${C[id].t})`,t,g)}
 function accuse(k){const first=P[k].n.replace("Dr. ","").split(" ")[0];let t;
  if(k===K.culprit){if(K.conf(has)){t=K.confess;st.confessed=k;st.nerv[k]=100}else{t=K.deny;st.nerv[k]=Math.min(100,(st.nerv[k]??20)+20)}}
- else{t=K.EV[k].acc;st.nerv[k]=Math.min(100,(st.nerv[k]??20)+20);st.wrongAcc=(st.wrongAcc||0)+1}say(k,`Ich glaube, Sie waren es, ${first}.`,t,[])}
+ else{t=K.EV[k].acc;st.nerv[k]=Math.min(100,(st.nerv[k]??20)+20);st.wrongAcc=(st.wrongAcc||0)+1}if(st.confessed!==k){st.angry=st.angry||{};st.angry[k]=2}say(k,`Ich glaube, Sie waren es, ${first}.`,t,[])}
 
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click",e=>{
@@ -1012,11 +1063,14 @@ document.addEventListener("click",e=>{
  if(t.dataset.go)return go(t.dataset.go);
  if(t.dataset.it!==undefined){const i=+t.dataset.it,it=L[st.loc].it[i];const key=st.loc+"."+i;if(!st.seenIt.includes(key)){if(!spend(5))return all();st.seenIt.push(key)}if(st.over){all();return}const n=give(it.g);
   st.last={loc:st.loc,html:esc(it.x)+(it.g?"\n\n"+it.g.map(x=>C[x].d).join("\n\n"):"")+newTxt(n)};all();return}
- if(t.dataset.talk){st.talk=st.talk===t.dataset.talk?null:t.dataset.talk;evOpen=false;evQ="";all();return}
+ if(t.dataset.talk){const nt=st.talk===t.dataset.talk?null:t.dataset.talk;if(nt&&nt!==st.talk&&st.angry)Object.keys(st.angry).forEach(k=>{if(k!==nt&&st.angry[k]>0)st.angry[k]--});st.talk=nt;evOpen=false;evQ="";all();return}
  if(t.id==="evToggle"){evOpen=!evOpen;all();if(evOpen){evFilterApply();const f=$("evFilter");if(f)f.focus({preventScroll:true})}return}
  if(t.dataset.ev){if(!spend(10)||st.over)return all();evOpen=false;present(st.talk,t.dataset.ev);return}
- if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id;if(!st.asked.includes(key)){if(!spend(10))return all();st.asked.push(key)}if(st.over){all();return}
-  const n=give(q.g);const ch=st.chats[st.talk]||(st.chats[st.talk]=[]);ch.push({r:"u",t:q.q},{r:"a",t:q.a,n});all();return}
+ if(t.dataset.q){const q=P[st.talk].q.find(x=>x.id===t.dataset.q),key=st.talk+"."+q.id,ch=st.chats[st.talk]||(st.chats[st.talk]=[]);
+  if(!st.asked.includes(key)&&((st.angry||{})[st.talk]||0)>0){if(!spend(10)||st.over)return all();ch.push({r:"u",t:q.q},{r:"a",t:REFUSE[(ch.length/2|0)%REFUSE.length],n:[]});all();return}
+  if(!st.asked.includes(key)){if(!spend(10))return all();st.asked.push(key)}if(st.over){all();return}
+  st.traps=st.traps||{};const tp=(K.TRAPS||[]).find(x=>x.p===st.talk&&x.q===q.id&&st.traps[trapKey(x)]==="pre"&&x.pre);
+  const n=give(q.g);ch.push({r:"u",t:q.q},{r:"a",t:tp?tp.pre:q.a,n});all();return}
  if(t.dataset.t){st.tab=t.dataset.t;drawLower();if(st.tab==="notes")noteFilterApply();if(st.tab==="notes")st.newc=[];save();return}
  if(t.id==="hintBtn"&&st.hints<K.HINTS.length){st.hints++;all();return}
  if(t.id==="resetBtn"){const nc=!!st.noclock;S.cs[K.id]=st=fresh(K);st.started=true;st.noclock=nc;st.clockOff=nc;all();return}
